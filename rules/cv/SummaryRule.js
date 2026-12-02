@@ -1,7 +1,7 @@
 const CvTipRule = require("../../interfaces/CvTipRule");
 const CV = require("../../domain/CV");
 
-// "Your About me is 140 words. Aim for under 60." or, when it is empty, "Add a short About me".
+// the about me is too long or empty
 class SummaryRule extends CvTipRule {
     suggest(cv) {
         const words = cv.getSummaryWordCount();

@@ -5,7 +5,7 @@ class FileController {
         this.#fileService = fileService;
     }
 
-    // GET /api/files/:id
+    // get a file
     getFile = async (req, res) => {
         const { info, stream } = await this.#fileService.getFile(req.params.id, req.user);
         res.type(info.contentType);

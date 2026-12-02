@@ -1,4 +1,4 @@
-// "Add to calendar" on H4: a small .ics file that Google, Outlook and Apple calendars all open
+// add to calendar makes a small ics file that every calendar app opens
 const INTERVIEW_MINUTES = 30
 
 function icsTime(date) {

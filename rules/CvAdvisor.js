@@ -1,5 +1,4 @@
-// FR-09: the ATS score plus up to 5 fixes, best first.
-// Like FlagChecker, it runs whatever CvTipRules it is given and never changes when a rule is added (Open/Closed).
+// the ats score and up to five fixes best first from whatever rules it is given
 class CvAdvisor {
     #rules;
     #maxTips;
@@ -9,14 +8,14 @@ class CvAdvisor {
         this.#maxTips = maxTips;
     }
 
-    // context = { jobs, jobWord } where jobWord is "saved jobs" or "open jobs"
+    // the jobs and the word that names them
     advise(cv, context) {
         const score = cv.scoreAgainst(context.jobs);
 
         const tips = [];
         for (const rule of this.#rules) {
             for (const tip of rule.suggest(cv, context)) {
-                // a fix is worth the points the CV would gain with it
+                // a fix is worth the points the cv would gain
                 const gain = tip.fixed.scoreAgainst(context.jobs) - score;
                 if (gain > 0) tips.push({ key: tip.key, text: tip.text, action: tip.action, gain });
             }

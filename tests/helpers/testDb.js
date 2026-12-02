@@ -1,6 +1,6 @@
 const { MongoMemoryServer } = require("mongodb-memory-server");
 
-// Every test file gets its own throwaway MongoDB in memory, never the real Atlas data
+// every test file gets its own throwaway database and never the real data
 async function startTestDb() {
     const server = await MongoMemoryServer.create();
     process.env.MONGODB_URI = server.getUri("wuzzufny-test");

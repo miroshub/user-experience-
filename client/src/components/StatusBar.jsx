@@ -1,7 +1,6 @@
 import './StatusBar.css'
 
-// FR-27, Figma "Status bar": Matched → Chatting → Interview → Offer → Hired.
-// Always shown next to a text label. When the other side has not replied, the current step turns amber.
+// the five match steps with a text label and the current step turns amber when the other side has not replied
 const STEPS =['matched', 'chatting', 'interview', 'offer', 'hired']
 
 export function StatusBar({ status, waiting = false }) {

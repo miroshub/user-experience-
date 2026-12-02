@@ -1,9 +1,9 @@
 const SkillMatcher = require("../domain/SkillMatcher");
 const AppError = require("../errors/AppError");
 
-const DEFAULT_CARDS = 5;    // NFR-01: 5 cards are preloaded
+const DEFAULT_CARDS = 5;    // 5 cards are loaded ahead
 const MAX_CARDS = 20;
-const SCAN_LIMIT = 200;     // how many newest jobs or seekers are scored per request
+const SCAN_LIMIT = 200;     // how many newest jobs or seekers are scored each time
 const WORK_MODES = ["remote", "hybrid", "onsite"];
 
 function readLimit(value) {
@@ -19,7 +19,7 @@ function readText(value, name) {
     return value.trim();
 }
 
-// Higher fit first. sort() keeps the "newest first" order for equal scores.
+// higher fit first and equal scores keep the newest first order
 function byFit(a, b) {
     return b.fit.percent - a.fit.percent;
 }
@@ -30,7 +30,7 @@ class FeedService {
     #userRepository;
     #reviewRepository;
 
-    // reviewRepository: FR-39, the star rating on each card
+    // the star rating on each card
     constructor(jobRepository, swipeRepository, userRepository, reviewRepository) {
         this.#jobRepository = jobRepository;
         this.#swipeRepository = swipeRepository;
@@ -38,7 +38,7 @@ class FeedService {
         this.#reviewRepository = reviewRepository;
     }
 
-    // FR-12 + FR-15: the next job cards for a seeker
+    // the next job cards for a seeker
     async jobsForSeeker(user, query) {
         if (user.getRole() !== "seeker") throw new AppError("Only seekers swipe on jobs", 403);
 
@@ -74,7 +74,7 @@ class FeedService {
         }));
     }
 
-    // FR-16 + FR-18: candidate cards for one of the company's jobs, flagged ones kept apart
+    // candidate cards for one job with flagged ones kept apart
     async candidatesForJob(user, query) {
         if (user.getRole() !== "company") throw new AppError("Only companies swipe on candidates", 403);
         const job = await this.#jobRepository.findById(query.jobId);

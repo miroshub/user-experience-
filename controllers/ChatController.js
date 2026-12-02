@@ -7,19 +7,19 @@ class ChatController {
         this.#chatService = chatService;
     }
 
-    // GET /api/matches/:id/messages
+    // get the messages of a match
     list = async (req, res) => {
         const messages = await this.#chatService.list(req.user, req.params.id);
         res.json(view.presentMessages(messages));
     };
 
-    // POST /api/matches/:id/messages { text }
+    // send a message
     send = async (req, res) => {
         const message = await this.#chatService.send(req.user, req.params.id, req.body?.text);
         res.status(201).json(view.presentMessage(message));
     };
 
-    // POST /api/matches/:id/call, answers with the Jitsi link to open
+    // start a video call and return the link
     startCall = async (req, res) => {
         const link = await this.#chatService.startCall(req.user, req.params.id);
         res.json({ data: { link } });

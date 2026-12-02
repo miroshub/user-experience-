@@ -2,10 +2,10 @@ const AppError = require("../errors/AppError");
 
 const MAX_LENGTH = 1000;
 
-// "system" cards are the in-app notices (DECISIONS: notices live in the chat, never email)
+// system cards are the in app notices and there is no email
 const KINDS = ["text", "interview", "test", "call", "nudge", "reminder", "status", "closed"];
 
-// One line in a match chat (FR-22). sender is a user id, or "system" for the cards.
+// one line in a match chat and system is the sender for the cards
 class Message {
     #messageId;
     #matchId;
@@ -25,7 +25,7 @@ class Message {
         this.#interviewId = data.interviewId ? String(data.interviewId) : null;
     }
 
-    // A card the app writes itself, e.g. "Interview booked"
+    // a card the app writes itself
     static notice(matchId, kind, text, interviewId = null) {
         return new Message({ matchId, sender: "system", kind, text, interviewId });
     }
@@ -48,7 +48,7 @@ class Message {
         return this.#sender === "system";
     }
 
-    // The pure part of sending: check the text and stamp the time. ChatService saves it.
+    // checks the text and adds the time and the service saves it
     send(now = new Date()) {
         if (typeof this.#text !== "string" || this.#text.trim() === "") {
             throw new AppError("Write something first", 400);

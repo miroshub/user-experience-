@@ -1,7 +1,6 @@
 const AIModel = require("../../interfaces/AIModel");
 
-// The shared part of Haiku and Sonnet: both use Anthropic's Messages API through the official SDK.
-// The SDK client is passed in (built in container.js), so the tests can fake it.
+// the shared part of haiku and sonnet and the sdk client is passed in so tests can fake it
 class ClaudeModel extends AIModel {
     #client;
     #modelId;
@@ -17,7 +16,7 @@ class ClaudeModel extends AIModel {
         const response = await this.send({
             model: this.#modelId,
             max_tokens: 4096,
-            // a short chat answer: low effort is enough and keeps it fast and cheap
+            // a short chat answer so low effort keeps it fast and cheap
             output_config: { effort: "low" },
             system: prompt.system,
             messages: prompt.messages.map(message => ({ role: message.role, content: message.text }))
@@ -30,7 +29,7 @@ class ClaudeModel extends AIModel {
             .join("");
     }
 
-    // Sonnet overrides this to add the refusal fallback
+    // sonnet overrides this to add the refusal fallback
     send(params) {
         return this.#client.messages.create(params);
     }

@@ -4,7 +4,7 @@ const ChatService = require("./ChatService");
 
 const { nameOf } = ChatService;
 
-// Activity diagram 2 "book an interview" (FR-23, FR-24), the 1-hour reminder and the quick test (FR-26)
+// booking interviews reminders and the quick test
 class InterviewService {
     #interviewRepository;
     #matchRepository;
@@ -18,13 +18,13 @@ class InterviewService {
         this.#chatService = chatService;
     }
 
-    // "The system shows free time slots": the next working days, minus the company's booked times
+    // the next working days minus the company booked times
     async freeSlots(user, matchId, now = new Date()) {
         const match = await this.#matchGuard.load(user, matchId);
         return this.#freeSlotsFor(match.getCompanyId(), now);
     }
 
-    // FR-23: Company.bookInterview makes it, this saves it, posts the card and moves the status bar
+    // saves the interview posts the card and moves the status
     async book(company, matchId, body = {}, now = new Date()) {
         const match = await this.#matchGuard.loadAs(company, matchId, "company");
         const interview = company.bookInterview(match, body.dateTime, { type: body.type, note: body.note }, now);
@@ -41,14 +41,14 @@ class InterviewService {
         return saved;
     }
 
-    // FR-24: Accept marks it confirmed
+    // accept marks it confirmed
     async accept(seeker, interviewId, now = new Date()) {
         const { interview, match } = await this.#load(seeker, interviewId, "seeker");
         interview.confirm();
         return this.#saveWithNotice(match, interview, "seeker", `${nameOf(seeker)} accepted the interview`, now);
     }
 
-    // FR-24: "Another time" sends a new time request to the company
+    // another time sends a new time request to the company
     async askNewTime(seeker, interviewId, body = {}, now = new Date()) {
         const { interview, match } = await this.#load(seeker, interviewId, "seeker");
         interview.askNewTime(body.dateTime, now);
@@ -56,7 +56,7 @@ class InterviewService {
         return this.#saveWithNotice(match, interview, "seeker", `${nameOf(seeker)} asked for another time`, now);
     }
 
-    // Activity 2: the company takes the asked time (confirmed) or picks a new one (back to the seeker)
+    // the company takes the asked time or picks a new one
     async reschedule(company, interviewId, body = {}, now = new Date()) {
         const { interview, match } = await this.#load(company, interviewId, "company");
         await this.#requireFreeSlot(match.getCompanyId(), body.dateTime ? new Date(body.dateTime) : null, now, interviewId);
@@ -67,7 +67,7 @@ class InterviewService {
         return this.#saveWithNotice(match, interview, "company", text, now);
     }
 
-    // FR-26: Company.sendTest checks it; a "Quick test" card goes into the chat
+    // checks the test and posts a quick test card in the chat
     async sendTest(company, matchId, body = {}, now = new Date()) {
         const match = await this.#matchGuard.loadAs(company, matchId, "company");
         const test = company.sendTest(match, body);
@@ -86,7 +86,7 @@ class InterviewService {
         return interview;
     }
 
-    // The result is saved on the interview, and both sides see the score in the chat
+    // the result is saved and both sides see the score in the chat
     async submitTest(seeker, interviewId, body = {}, now = new Date()) {
         const { interview, match } = await this.#load(seeker, interviewId, "seeker");
         interview.submitTest(body.answers, now);
@@ -94,7 +94,7 @@ class InterviewService {
         return this.#saveWithNotice(match, interview, "seeker", text, now);
     }
 
-    // The 10-minute job: a reminder card 1 hour before each confirmed interview, sent once
+    // a reminder card an hour before each confirmed interview sent once
     async sendReminders(now = new Date()) {
         const due = await this.#interviewRepository.findDueForReminder(now);
         let sent = 0;
@@ -115,7 +115,7 @@ class InterviewService {
         return this.#interviewRepository.findForMatches(matchIds);
     }
 
-    // Loads the interview and its match, and checks the user is on the right side of it
+    // loads the interview and its match and checks the user side
     async #load(user, interviewId, side) {
         const interview = await this.#interviewRepository.findById(interviewId);
         if (!interview) throw new AppError("Interview not found", 404);

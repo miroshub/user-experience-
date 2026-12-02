@@ -7,31 +7,31 @@ class ReviewController {
         this.#reviewService = reviewService;
     }
 
-    // GET /api/matches/:id/reviews
+    // get the reviews of a match
     forMatch = async (req, res) => {
         const result = await this.#reviewService.forMatch(req.user, req.params.id);
         res.json(view.presentMatchReviews(result));
     };
 
-    // POST /api/matches/:id/reviews { stars, tags, comment }
+    // leave a review
     submit = async (req, res) => {
         const review = await this.#reviewService.submit(req.user, req.params.id, req.body);
         res.status(201).json(view.presentReview(review));
     };
 
-    // POST /api/reviews/:id/reply { text }
+    // reply to a review
     reply = async (req, res) => {
         const review = await this.#reviewService.reply(req.user, req.params.id, req.body.text);
         res.json(view.presentReview(review));
     };
 
-    // POST /api/reviews/:id/dispute
+    // dispute a review
     dispute = async (req, res) => {
         const review = await this.#reviewService.dispute(req.user, req.params.id);
         res.json(view.presentReview(review));
     };
 
-    // GET /api/users/:id/reviews
+    // get the reviews about a user
     aboutUser = async (req, res) => {
         const result = await this.#reviewService.aboutUser(req.params.id);
         res.json(view.presentProfileReviews(result));

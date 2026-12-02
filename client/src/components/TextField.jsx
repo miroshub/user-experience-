@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import './TextField.css'
 
-// Not in the Figma design system yet: sized and coloured to match the Button (option b, agreed with the student)
+// a text field sized and coloured to match the button
 export function TextField({ label, hint, ...inputProps }) {
   const id = useId()
   const hintId = hint ? `${id}-hint` : undefined

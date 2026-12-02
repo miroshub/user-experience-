@@ -20,7 +20,7 @@ const PROMPT = {
     ]
 };
 
-// Fake network: the same answer every time, and the requests are kept to check them
+// a fake network that gives the same answer and keeps the requests
 function fakeFetch() {
     const fn = vi.fn(async () => ({ ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: ANSWER }] } }] }) }));
     return fn;
@@ -34,8 +34,7 @@ function fakeAnthropic(stopReason = "end_turn") {
     };
 }
 
-// LSP: every AIModel must be usable wherever an AIModel is expected.
-// The same checks run on every provider, with the network faked.
+// every ai model must work wherever a model is expected
 const providers = [
     ["MockModel", () => new MockModel()],
     ["GeminiFlash", () => new GeminiFlash("test-key", "gemini-test", fakeFetch())],

@@ -8,8 +8,7 @@ import { REVIEW_TAGS } from '../services/ReviewApi'
 
 const STAR_WORDS = ['', 'Very bad', 'Bad', 'OK', 'Good', 'Great']
 
-// FR-38: 1–5 stars, optional tags, a comment of up to 300 characters.
-// No Figma frame: built from the H5 dialog parts, like Close match.
+// stars tags and a comment of up to 300 characters
 export function ReviewDialog({ otherName, jobTitle, onCancel, onSubmit }) {
   const [stars, setStars] = useState(0)
   const [tags, setTags] = useState([])

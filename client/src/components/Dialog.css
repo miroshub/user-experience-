@@ -1,4 +1,4 @@
-/* Figma H5: the dialog sits in the middle of the area right of the 240px sidebar (like H3) */
+/* the dialog sits in the middle of the area next to the sidebar */
 .dialog-overlay {
   position: fixed;
   inset: 0;
@@ -65,7 +65,7 @@
   cursor: pointer;
 }
 
-/* One labelled group: "HOW", "DAY", "TIME (CAIRO)" */
+/* one labelled group of options */
 .dialog__group {
   display: flex;
   flex-direction: column;
@@ -75,7 +75,7 @@
   border: 0;
 }
 
-/* Figma: the "HOW" pill is only as wide as its two options */
+/* the how pill is only as wide as its two options */
 .dialog__group > .segmented {
   align-self: flex-start;
 }
@@ -106,7 +106,7 @@
   resize: vertical;
 }
 
-/* The blue "Omar gets the invite now..." note */
+/* the blue note under the form */
 .dialog__note {
   display: flex;
   gap: 8px;

@@ -3,7 +3,7 @@ import { matchLabel } from '../services/format'
 import { StatusBar } from './StatusBar'
 import './Panel.css'
 
-// H2 right column, "Your matches": the 3 newest, each with its status bar and a text label
+// the three newest matches with their status
 export function MatchesPanel({ matches }) {
   const shown = matches.slice(0, 3)
   return (

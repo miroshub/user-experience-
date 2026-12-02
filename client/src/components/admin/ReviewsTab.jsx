@@ -9,11 +9,11 @@ import { useAdminData } from './useAdminData'
 
 const SERIOUS = ['Ghosted', 'No-show', 'Fake job / fake profile']
 
-// FR-43: keep or remove a disputed review, and warn either side with the review as evidence
+// keep or remove a disputed review and warn either side
 export function ReviewsTab() {
   const loader = useCallback(() => adminApi.disputes(), [])
   const { items, error, notice, busy, run } = useAdminData(loader)
-  const [warning, setWarning] = useState(null) // { user, review }
+  const [warning, setWarning] = useState(null) // the user and the review
 
   return (
     <>

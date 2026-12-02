@@ -1,8 +1,6 @@
 const AIModel = require("../../interfaces/AIModel");
 
-// The default model (AI_MODEL=mock). It needs no key and no internet, so the app, the demo
-// and the tests always work. It reads the last message with simple word rules and answers
-// in the same JSON shape a real model is asked for.
+// the default model needs no key or internet so the app demo and tests always work
 
 const ROLES = [
     [/front[\s-]?end/i, "Frontend"],
@@ -14,7 +12,7 @@ const ROLES = [
     [/mobile|android|\bios\b/i, "Mobile"]
 ];
 
-// A skill with no role word ("React jobs") still says which role is meant
+// a skill with no role word still says which role is meant
 const SKILLS = {
     React: "Frontend", Angular: "Frontend", Vue: "Frontend", JavaScript: "Frontend", TypeScript: "Frontend",
     HTML: "Frontend", CSS: "Frontend", Node: "Backend", Express: "Backend", MongoDB: "Backend",

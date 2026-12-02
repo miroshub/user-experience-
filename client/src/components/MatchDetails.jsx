@@ -12,15 +12,14 @@ const STEPS = [
   { key: 'hired', label: 'Hired' },
 ]
 
-// H4 right column: the job, the 5 progress steps with dates (FR-27), reviews (FR-38 to FR-41)
-// and closing with a reason (FR-29)
+// the job the progress steps the reviews and closing with a reason
 export function MatchDetails({ match, names, onClose, onMoveStatus, busy, open }) {
   const side = match.mySide
   const job = match.job
   const reached = STEPS.findIndex((s) => s.key === barStatus(match))
   const meeting = nextMeeting(match)
   const closed = match.status === 'closed'
-  // FR-27: the company moves the bar to Offer, then Hired. The earlier steps move by themselves.
+  // the company moves the bar to offer then hired and the earlier steps move by themselves
   const nextStep = { interview: 'offer', chatting: 'offer', offer: 'hired' }[match.status]
 
   return (
@@ -66,7 +65,7 @@ export function MatchDetails({ match, names, onClose, onMoveStatus, busy, open }
       )}
 
       <hr className="match-details__line" />
-      <ReviewBox matchId={match.id} side={side} names={names} status={match.status} />
+      <ReviewBox matchId={match.id} side={side} names={names} version={`${match.status}|${match.lastActivity}`} />
 
       <div className="match-details__grow" />
       {closed ? (

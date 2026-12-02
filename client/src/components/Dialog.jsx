@@ -4,8 +4,7 @@ import './Dialog.css'
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select:not([disabled])'
 
-// Figma H5 "Book interview dialog": white, 560 wide, title + subtitle, a close button top right.
-// Focus goes inside, Tab stays inside, Escape closes, and focus goes back afterwards (NFR-07).
+// a dialog that keeps focus inside and closes with escape
 export function Dialog({ title, subtitle, onClose, children, footer }) {
   const boxRef = useRef(null)
   const closeRef = useRef(onClose)

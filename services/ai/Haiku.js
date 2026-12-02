@@ -1,6 +1,6 @@
 const ClaudeModel = require("./ClaudeModel");
 
-// Claude Haiku (AI_MODEL=haiku): the fast, cheap Claude model
+// claude haiku the fast and cheap model
 class Haiku extends ClaudeModel {
     constructor(client) {
         super(client, "claude-haiku-5-5");

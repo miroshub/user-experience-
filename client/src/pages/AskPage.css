@@ -1,6 +1,6 @@
 @import '../components/Panel.css';
 
-/* H7 · Ask (AI helper) (Figma 8:589): a 520-wide chat card on the left, the matching jobs on the right */
+/* the ask page with the chat on the left and the jobs on the right */
 .ask-page {
   display: flex;
   gap: 32px;
@@ -41,7 +41,7 @@
   line-height: 18px;
 }
 
-/* The questions and answers; it grows and scrolls, pushing "Try asking" to the bottom */
+/* the questions and answers grow and scroll */
 .ask-chat__log {
   display: flex;
   flex: 1 0 0;
@@ -62,7 +62,7 @@
   line-height: 22px;
 }
 
-/* The seeker: green, the small corner bottom right */
+/* the seeker message */
 .ask-bubble--me {
   align-self: flex-start;
   max-width: 388px;
@@ -72,7 +72,7 @@
   color: var(--text-on-brand);
 }
 
-/* The assistant: canvas colour, full width, the small corner bottom left */
+/* the assistant message */
 .ask-bubble--ai {
   display: flex;
   flex-direction: column;
@@ -183,7 +183,7 @@
   cursor: default;
 }
 
-/* ---- Results ---- */
+/* results */
 .ask-results {
   display: flex;
   flex: 1 0 0;

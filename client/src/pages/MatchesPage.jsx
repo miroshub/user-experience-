@@ -5,6 +5,8 @@ import { BookInterviewDialog } from '../components/BookInterviewDialog'
 import { ChatPanel } from '../components/ChatPanel'
 import { CloseMatchDialog } from '../components/CloseMatchDialog'
 import { MatchDetails } from '../components/MatchDetails'
+import { TakeTestDialog } from '../components/TakeTestDialog'
+import { TestBuilderDialog } from '../components/TestBuilderDialog'
 import { MatchList } from '../components/MatchList'
 import { useAuth } from '../context/AuthContext'
 import { liveSocket } from '../services/LiveSocket'
@@ -12,8 +14,7 @@ import { matchApi } from '../services/MatchApi'
 import { displayName, shortName } from '../services/format'
 import './MatchesPage.css'
 
-// H4 "Matches + chat" for seekers and companies, with H5 "Book an interview" for companies.
-// The page loads through MatchApi and listens to LiveSocket; it never talks to fetch or Socket.io itself.
+// matches and chat for both sides and the page only talks to the api and socket services
 export function MatchesPage() {
   const { user } = useAuth()
   const { id } = useParams()
@@ -22,8 +23,7 @@ export function MatchesPage() {
   const [matches, setMatches] = useState([])
   const [listLoaded, setListLoaded] = useState(false)
   const [tab, setTab] = useState('active')
-  // the open match and its messages remember which id they belong to, so a slow answer
-  // for an old match never shows up under a new one
+  // the open match remembers its id so a slow answer for an old match never shows
   const [detail, setDetail] = useState({ forId: null, data: null, error: '' })
   const [chat, setChat] = useState({ forId: null, list: [] })
   const [dialog, setDialog] = useState(null)
@@ -51,7 +51,7 @@ export function MatchesPage() {
     return matchApi.messages(matchId).then((list) => setChat({ forId: matchId, list })).catch(() => {})
   }, [])
 
-  // The list once; the open match whenever the address changes
+  // load the list once and the open match when the address changes
   useEffect(() => {
     loadList().catch(() => setListLoaded(true))
   }, [loadList])
@@ -65,7 +65,7 @@ export function MatchesPage() {
     return () => liveSocket.leaveMatch(id)
   }, [id, loadDetail, loadMessages])
 
-  // On a wide screen, open the newest active match straight away, like the Figma frame
+  // on a wide screen open the newest active match
   useEffect(() => {
     if (id || !listLoaded) return
     const first = matches.find((m) => m.status !== 'closed')
@@ -73,7 +73,7 @@ export function MatchesPage() {
     if (first && wide) navigate(`/matches/${first.id}`, { replace: true })
   }, [id, listLoaded, matches, navigate])
 
-  // Live events (FR-22): reload whatever changed
+  // reload whatever changed in a live event
   useEffect(() => {
     const stops = [
       liveSocket.on('message:new', ({ matchId }) => {
@@ -107,7 +107,7 @@ export function MatchesPage() {
     await Promise.all([loadDetail(id), loadMessages(id), loadList()])
   }
 
-  // Runs one change, shows its error if it fails, then reloads the match
+  // run one change show its error if it fails then reload the match
   async function act(change) {
     setBusy(true)
     setActionError('')
@@ -129,8 +129,7 @@ export function MatchesPage() {
 
   const actions = {
     bookInterview: () => setDialog({ kind: 'book' }),
-    // FR-25: open the room at once (pop-up blockers allow it only straight after the click),
-    // then tell the other side with a card in the chat
+    // open the call at once so the popup blocker allows it then post a card in the chat
     startCall: () => {
       window.open(match.callLink, '_blank', 'noopener')
       act(() => matchApi.startCall(id))
@@ -139,6 +138,9 @@ export function MatchesPage() {
     askNewTime: (interview) => setDialog({ kind: 'ask', interview }),
     takeTime: (interview) => act(() => matchApi.reschedule(interview.id, interview.requestedTime)),
     suggestTime: (interview) => setDialog({ kind: 'suggest', interview }),
+    // open the test builder or the test
+    sendTest: () => setDialog({ kind: 'test' }),
+    takeTest: (interview) => setDialog({ kind: 'take', interview }),
   }
 
   async function send(text) {
@@ -220,6 +222,16 @@ export function MatchesPage() {
             )
           }
         />
+      )}
+      {dialog?.kind === 'test' && (
+        <TestBuilderDialog
+          otherName={shortName(other.name)}
+          onCancel={() => setDialog(null)}
+          onSubmit={(test) => finishDialog(() => matchApi.sendTest(id, test))}
+        />
+      )}
+      {dialog?.kind === 'take' && (
+        <TakeTestDialog test={dialog.interview} onClose={() => setDialog(null)} onDone={refresh} />
       )}
       {dialog?.kind === 'close' && (
         <CloseMatchDialog

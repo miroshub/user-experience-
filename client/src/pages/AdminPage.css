@@ -1,7 +1,7 @@
 @import '../components/Dialog.css';
 @import '../components/ReviewBox.css';
 
-/* L11 admin dashboard: H8 cards and type sizes, tables for the long lists */
+/* the admin dashboard with cards and tables */
 .admin-page__head {
   display: flex;
   flex-wrap: wrap;
@@ -33,7 +33,7 @@
   line-height: 22px;
 }
 
-/* Tables scroll sideways inside their card on small screens; the page itself never does */
+/* tables scroll sideways inside their card on small screens */
 .admin-table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -128,7 +128,7 @@
   line-height: 16px;
 }
 
-/* Status in words and colour, never colour alone */
+/* status in words and colour */
 .admin-status {
   display: inline-block;
   padding: 2px 8px;
@@ -153,7 +153,7 @@
   color: var(--status-success);
 }
 
-/* Disputed reviews and tickets: one card each */
+/* one card for each disputed review and ticket */
 .admin-cards {
   display: flex;
   flex-direction: column;

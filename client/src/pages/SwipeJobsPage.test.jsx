@@ -1,15 +1,18 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SwipeJobsPage } from './SwipeJobsPage'
 import { swipeApi } from '../services/SwipeApi'
 import { cvApi } from '../services/CvApi'
+import { trustApi } from '../services/TrustApi'
 
-// The page gets a fake logged-in seeker and a fake API, so no server is needed
+// the page gets a fake seeker and a fake api so no server is needed
+const replaceUser = vi.hoisted(() => vi.fn())
 vi.mock('../context/AuthContext', () => ({
-  useAuth: () => ({ user: { id: 's1', fullName: 'Salma Ali', role: 'seeker' } }),
+  useAuth: () => ({ user: { id: 's1', fullName: 'Salma Ali', role: 'seeker' }, replaceUser }),
 }))
+vi.mock('../services/TrustApi', () => ({ trustApi: { verifyId: vi.fn() } }))
 vi.mock('../services/SwipeApi', () => ({
   swipeApi: { jobCards: vi.fn(), swipe: vi.fn(), undo: vi.fn(), matches: vi.fn() },
 }))
@@ -92,22 +95,59 @@ describe('H2 Swipe jobs', () => {
 
     await userEvent.keyboard('z')
     expect(await screen.findByRole('heading', { name: 'Junior Frontend Developer' })).toBeInTheDocument()
-    expect(screen.getByText('Nile Byte')).toBeInTheDocument() // the full card, not just the job
+    expect(screen.getByText('Nile Byte')).toBeInTheDocument() // the full card not just the job
   })
 
   it('puts the card back and explains why when the server refuses', async () => {
-    const error = Object.assign(new Error("Please verify your ID before saying you're interested"), {
-      code: 'VERIFY_REQUIRED',
-    })
-    swipeApi.swipe.mockRejectedValue(error)
+    swipeApi.swipe.mockRejectedValue(new Error('You can say Interested to 50 jobs a day. Come back tomorrow!'))
     showPage()
     await screen.findByRole('heading', { name: 'Junior Frontend Developer' })
 
     await userEvent.click(screen.getByRole('button', { name: 'Interested' }))
 
-    expect(await screen.findByText(/verify your ID/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Verify my ID' })).toHaveAttribute('href', '/profile')
+    expect(await screen.findByText(/50 jobs a day/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Junior Frontend Developer' })).toBeInTheDocument()
+  })
+
+  it('FR-03: the first Interested asks for the ID once, then sends the same swipe again', async () => {
+    const error = Object.assign(new Error('Please verify your ID'), { code: 'VERIFY_REQUIRED' })
+    swipeApi.swipe.mockRejectedValueOnce(error).mockResolvedValue({ match: null })
+    trustApi.verifyId.mockResolvedValue({ id: 's1', fullName: 'Salma Ali', role: 'seeker', isVerified: true })
+    showPage()
+    await screen.findByRole('heading', { name: 'Junior Frontend Developer' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Interested' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Verify your ID once' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Send and continue' }))
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Choose a photo or scan of your ID')
+
+    const id = new File(['x'], 'id.png', { type: 'image/png' })
+    await userEvent.upload(within(dialog).getByLabelText('Photo or scan of your ID'), id)
+    expect(within(dialog).getByText('id.png')).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Send and continue' }))
+
+    expect(trustApi.verifyId).toHaveBeenCalledWith(id)
+    expect(replaceUser).toHaveBeenCalledWith(expect.objectContaining({ isVerified: true }))
+    await waitFor(() => expect(swipeApi.swipe).toHaveBeenCalledTimes(2))
+    expect(swipeApi.swipe).toHaveBeenLastCalledWith({ jobId: 'j1', interested: true })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('FR-13: dragging the card far enough to the right says Interested; a short drag springs back', async () => {
+    swipeApi.swipe.mockResolvedValue({ match: null })
+    showPage()
+    const top = (await screen.findByRole('heading', { name: 'Junior Frontend Developer' })).closest('article')
+
+    fireEvent.pointerDown(top, { clientX: 100, button: 0 })
+    fireEvent.pointerMove(top, { clientX: 160 })
+    expect(top).toHaveAttribute('data-drag', 'yes')
+    fireEvent.pointerUp(top)
+    expect(swipeApi.swipe).not.toHaveBeenCalled()
+
+    fireEvent.pointerDown(top, { clientX: 100, button: 0 })
+    fireEvent.pointerMove(top, { clientX: 300 })
+    fireEvent.pointerUp(top)
+    expect(swipeApi.swipe).toHaveBeenCalledWith({ jobId: 'j1', interested: true })
   })
 
   it('ignores the arrow keys while the user types in a filter box', async () => {

@@ -2,9 +2,7 @@ const AppError = require("../errors/AppError");
 
 const SOURCES = ["spam", "review"];
 
-// FR-34: one line in the moderator's flag list. Spam flags (FR-18) and review flags (FR-42)
-// share this class, so the moderator sees them in one place and can dismiss either kind.
-// Not in the Milestone 1 ERD: added so a dismissed flag stays dismissed.
+// one line in the moderator flag list for spam and review flags so a dismissed flag stays dismissed
 class Flag {
     #flagId;
     #userId;
@@ -36,7 +34,7 @@ class Flag {
     getDismissedBy() { return this.#dismissedBy; }
     getDismissedAt() { return this.#dismissedAt; }
 
-    // "how many rules were hit" (FR-34)
+    // how many rules were hit
     hitCount() {
         return this.#reasons.length;
     }
@@ -45,7 +43,7 @@ class Flag {
         return this.#status === "open";
     }
 
-    // A new hit on an open flag adds its reasons instead of making a second line
+    // a new hit on an open flag adds its reasons instead of a second line
     addReasons(reasons) {
         this.#reasons = [...new Set([...this.#reasons, ...reasons])];
     }

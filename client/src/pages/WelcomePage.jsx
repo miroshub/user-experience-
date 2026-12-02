@@ -8,7 +8,7 @@ import jobsIcon from '../assets/icons/jobs.svg'
 import shieldIcon from '../assets/icons/shield.svg'
 import './AuthPages.css'
 
-// H1 · Welcome (Figma node 6:5)
+// the welcome page
 export function WelcomePage() {
   const [role, setRole] = useState('seeker')
   const navigate = useNavigate()

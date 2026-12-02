@@ -4,7 +4,7 @@ import { Chip } from './Chip'
 import { Dialog } from './Dialog'
 import { Icon } from './Icon'
 
-// FR-29: no silent closing. Built from the H5 dialog parts (no Figma frame for this one).
+// closing a match always needs a reason
 const REASONS = {
   company: ['Position filled', 'Looking for more experience', 'Skills don’t match', 'Salary doesn’t fit'],
   seeker: ['Took another offer', 'Salary doesn’t fit', 'The role isn’t for me', 'No reply from the company'],

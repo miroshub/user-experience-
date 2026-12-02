@@ -10,10 +10,10 @@ function cairo(date) {
 
 describe("TimeSlots (H5 \"TIME (CAIRO)\")", () => {
     it("offers 10:00, 11:00, 13:00 and 15:00 Cairo time on the next 4 working days", () => {
-        const slots = TimeSlots.next(new Date("2026-11-18T20:00:00Z")); // a Wednesday evening
+        const slots = TimeSlots.next(new Date("2026-11-18T20:00:00Z")); // a wednesday evening
         expect(slots).toHaveLength(16);
         expect(slots.slice(0, 4).map(cairo)).toEqual(["Thu 10:00", "Thu 11:00", "Thu 13:00", "Thu 15:00"]);
-        // Friday and Saturday are the weekend in Egypt
+        // friday and saturday are the weekend in egypt
         expect(slots[4].toISOString()).toBe("2026-11-22T08:00:00.000Z");
     });
 
@@ -30,7 +30,7 @@ describe("JitsiMeet (FR-25)", () => {
         expect(room).toMatch(/^https:\/\/meet\.jit\.si\/wuzzufny-[0-9a-f]{20}$/);
         expect(jitsi.linkFor("m1")).toBe(room);
         expect(jitsi.linkFor("m2")).not.toBe(room);
-        // the room name cannot be worked out from the match id without the server's secret
+        // the room name cannot be worked out without the server secret
         expect(new JitsiMeet("other secret").linkFor("m1")).not.toBe(room);
     });
 

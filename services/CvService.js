@@ -4,8 +4,7 @@ const AppError = require("../errors/AppError");
 const FALLBACK_JOBS = 20; // a seeker with no saved jobs is checked against the newest open jobs
 const SECTIONS = ["summary", "experience", "education", "skills"];
 
-// FR-08 to FR-10: build the CV, score it, apply one-click fixes, upload or export a PDF.
-// The rules themselves live in the CV class and the tip rules; this class loads, calls them and saves.
+// builds scores fixes uploads and exports the cv while the rules live in the cv class
 class CvService {
     #cvRepository;
     #userRepository;
@@ -25,17 +24,17 @@ class CvService {
         this.#exporter = exporter;
     }
 
-    // GET /api/cv: the CV plus its ATS check (FR-09). A seeker with no CV yet gets an empty one.
+    // the cv and its ats check and a seeker with no cv gets an empty one
     async check(seeker) {
         const cv = await this.#load(seeker);
         const { jobs, jobWord } = await this.#jobsToCheck(seeker);
         const report = this.#advisor.advise(cv, { jobs, jobWord });
-        // keep the stored score up to date, without creating a CV just by opening the page
+        // keep the stored score fresh without creating a cv just by opening the page
         if (cv.getCvId()) await this.#cvRepository.save(cv);
         return { cv, report, checkedAgainst: { count: jobs.length, jobWord } };
     }
 
-    // FR-08: saves one or more sections of the form, then checks again
+    // saves one or more sections then checks again
     async updateSections(seeker, changes) {
         if (!changes || typeof changes !== "object" || Array.isArray(changes)) throw new AppError("Invalid data", 400);
         const keys = Object.keys(changes);
@@ -54,7 +53,7 @@ class CvService {
         return this.check(seeker);
     }
 
-    // FR-09: the one-click buttons that need no typing (Add a skill, Shorten)
+    // the one click fixes that need no typing
     async applyFix(seeker, action) {
         const cv = await this.#load(seeker);
         const type = action && action.type;
@@ -71,7 +70,7 @@ class CvService {
         return this.check(seeker);
     }
 
-    // FR-08 "or upload a PDF": kept as it is, private to the seeker
+    // an uploaded pdf kept as it is and private to the seeker
     async uploadPdf(seeker, file) {
         if (!file || file.mimetype !== "application/pdf") throw new AppError("Please attach your CV as a PDF", 400);
         const cv = await this.#load(seeker);
@@ -87,7 +86,7 @@ class CvService {
         return this.check(seeker);
     }
 
-    // FR-10, through the class diagram's CV.exportPdf(exporter)
+    // export the cv as a pdf
     async exportPdf(seeker) {
         const cv = await this.#load(seeker);
         return cv.exportPdf(this.#exporter);
@@ -99,14 +98,14 @@ class CvService {
         return cv || new CV({}, seeker);
     }
 
-    // Skills belong to the seeker, so the swipe cards and the CV always agree
+    // skills belong to the seeker so the cards and the cv always agree
     async #saveSkills(seeker, cv, skills) {
         seeker.setSkills(skills);
         await this.#userRepository.update(seeker);
         cv.setSkills(seeker.getSkills());
     }
 
-    // FR-09 compares the CV with the seeker's saved jobs (the ones they said Interested to)
+    // the cv is compared with the jobs the seeker said interested to
     async #jobsToCheck(seeker) {
         const savedIds = await this.#swipeRepository.findInterestedJobIds(seeker.getUserId());
         if (savedIds.length > 0) {

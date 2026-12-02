@@ -7,7 +7,7 @@ const PNG = Buffer.from(
     "base64"
 );
 
-// FR-22 live chat. NFR-03: the socket needs the JWT, and only match members can join its room.
+// the live chat socket needs the token and only match members can join its room
 describe("Socket.io live updates", () => {
     let app;
     let container;

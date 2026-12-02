@@ -1,8 +1,4 @@
-// The timed jobs (node-cron), in Cairo time:
-// - every day at 09:00: the 5-day nudge (FR-28), the 14-day review reveal (FR-39)
-//   and the review flag check (FR-42).
-// - every 10 minutes: the 1-hour interview reminder (FR-23).
-// The work itself lives in the services; this class only decides *when* it runs.
+// the timed jobs in cairo time with daily nudges review reveals and flag checks and interview reminders every 10 minutes
 class Scheduler {
     #cron;
     #matchService;
@@ -28,14 +24,14 @@ class Scheduler {
         this.#tasks = [];
     }
 
-    // One after the other: the flag check should see the reviews revealed just before it
+    // one after the other so the flag check sees the reviews just revealed
     async #daily() {
         await this.#run("nudges", () => this.#matchService.sendNudges());
         await this.#run("review reveal", () => this.#reviewService.revealExpired());
         await this.#run("review flags", () => this.#reviewService.checkFlags());
     }
 
-    // A failed run is logged and tried again next time; it never crashes the server
+    // a failed run is logged and tried again next time without crashing the server
     async #run(name, work) {
         try {
             const count = await work();

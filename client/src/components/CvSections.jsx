@@ -9,8 +9,7 @@ const ROWS = [
   { key: 'skills', label: 'Skills' },
 ]
 
-// H6 section list: each row opens that part of the form (FR-08).
-// The last row is the "or upload a PDF" part of FR-08, which has no Figma frame: it reuses the same row.
+// each row opens that part of the cv form and the last row uploads a pdf
 export function CvSections({ cv, busy, onOpen, onUpload, onOpenPdf }) {
   const fileRef = useRef(null)
   const status = sectionStatus(cv)

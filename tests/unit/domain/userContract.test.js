@@ -2,8 +2,7 @@ const User = require("../../../domain/User");
 const UserFactory = require("../../../domain/UserFactory");
 const { userToJson } = require("../../../views/userView");
 
-// Liskov Substitution: every kind of user must work anywhere a User is expected.
-// The same checks run against all three subclasses.
+// every kind of user must work anywhere a user is expected
 const cases = [
     { role: "seeker", data: { fullName: "Salma", email: "s@s.co", headline: "Dev" } },
     { role: "company", data: { fullName: "Acme HR", email: "hr@acme.co", companyName: "Acme" } },

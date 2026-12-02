@@ -1,7 +1,6 @@
 const mongoose = require("mongoose");
 
-// Singleton: the whole app shares one database connection.
-// Only container.js should call Database.getInstance().
+// the whole app shares one database connection
 class Database {
     static #instance = null;
     static #allowConstruct = false;
@@ -9,7 +8,7 @@ class Database {
     #uri;
     #connection = null;
 
-    // Private in spirit: JS has no private constructors, so a flag blocks `new Database()` from outside
+    // a flag blocks making a new database from outside
     constructor(uri) {
         if (!Database.#allowConstruct) {
             throw new Error("Use Database.getInstance() instead of new Database()");

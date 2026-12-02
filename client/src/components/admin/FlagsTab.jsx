@@ -9,14 +9,14 @@ import { useAdminData } from './useAdminData'
 const SOURCE_TEXT = { spam: 'Spam check', review: 'Reviews' }
 const STATUS_TEXT = { open: 'open', expired: 'past its fix-by date', fixed: 'fixed' }
 
-// The newest warning, in words, so the moderator knows why Suspend is on or off
+// the newest warning in words so the moderator knows why suspend is on or off
 function warningLine(warnings) {
   if (warnings.length === 0) return 'No warning yet'
   const w = warnings[0]
   return `Warning ${STATUS_TEXT[w.status]} · fix by ${dayText(w.deadline)}`
 }
 
-// FR-34 to FR-36: flagged accounts, why, how many rules were hit
+// flagged accounts with why and how many rules they hit
 export function FlagsTab() {
   const loader = useCallback(() => adminApi.flags(), [])
   const { items, error, notice, busy, run } = useAdminData(loader)

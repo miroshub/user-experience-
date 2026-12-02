@@ -13,7 +13,7 @@ const jobSchema = new mongoose.Schema({
     status: { type: String, enum: ["live", "paused", "closed"], default: "live" }
 }, { timestamps: true });
 
-// the swipe feed asks for "live jobs, newest first"; companies ask for "my jobs"
+// the feed asks for live jobs newest first and companies ask for their own jobs
 jobSchema.index({ status: 1, createdAt: -1 });
 jobSchema.index({ company: 1, createdAt: -1 });
 

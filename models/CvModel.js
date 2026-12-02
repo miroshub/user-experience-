@@ -1,7 +1,6 @@
 const mongoose = require("mongoose");
 
-// ERD table CV. One CV per seeker, so seeker is unique.
-// Skills are not stored here: they live on the seeker (users collection).
+// one cv per seeker and skills live on the seeker
 const roleSchema = new mongoose.Schema({
     title: { type: String, required: true },
     company: { type: String, default: "" },

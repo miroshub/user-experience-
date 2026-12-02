@@ -1,7 +1,7 @@
 const { buildContainer } = require("./container");
 const createApp = require("./app");
 
-// Node 20.12+ reads .env by itself, so no dotenv package is needed
+// node reads the env file by itself so no dotenv is needed
 try {
     process.loadEnvFile();
 } catch {
@@ -9,7 +9,7 @@ try {
     process.exit(1);
 }
 
-// 3000 is the port the React proxy (client/vite.config.js) and the README expect
+// 3000 is the port the client proxy and the readme expect
 const port = process.env.PORT || 3000;
 
 async function start() {
@@ -17,14 +17,14 @@ async function start() {
     await container.database.connect();
 
     const app = createApp(container);
-    // Express and Socket.io share one port: app.listen returns the HTTP server the socket attaches to
+    // express and socket io share one port
     const httpServer = app.listen(port, () => console.log(`server is live on http://localhost:${port}`));
     container.socketServer.start(httpServer);
     container.scheduler.start();
 }
 
 start().catch(err => {
-    // only the message: a full error object could include connection details
+    // only the message because the full error could show connection details
     console.error("Server could not start:", err.message);
     process.exit(1);
 });

@@ -17,7 +17,7 @@ class TokenService {
         });
     }
 
-    // Returns the payload, or null when the token is fake, changed or expired
+    // returns the payload or null when the token is fake changed or expired
     verify(token) {
         try {
             return jwt.verify(token, this.#secret, { algorithms: ["HS256"] });

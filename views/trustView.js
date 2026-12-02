@@ -27,7 +27,7 @@ function ticketToJson(ticket, now = new Date()) {
     };
 }
 
-// H8: account health, warning history, tickets, and the verified line
+// account health warnings tickets and the verified line
 function presentOverview(user, overview) {
     return {
         data: {

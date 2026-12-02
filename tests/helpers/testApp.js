@@ -2,7 +2,7 @@ const { startTestDb } = require("./testDb");
 const { buildContainer } = require("../../container");
 const createApp = require("../../app");
 
-// A full app on a throwaway in-memory MongoDB. Fast bcrypt and a fake secret, test-only.
+// a full app on a throwaway database with fast bcrypt and a fake secret
 async function startTestApp() {
     process.env.JWT_SECRET = "test-secret-not-for-real-use";
     process.env.BCRYPT_ROUNDS = "4";

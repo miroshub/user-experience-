@@ -9,7 +9,7 @@
   line-height: 18px;
 }
 
-/* Companies: solid square tiles with white letters (H4 "NB", "KL", "MP") */
+/* companies get square tiles with white letters */
 .avatar--square {
   border-radius: 9px;
   color: var(--text-on-brand);
@@ -31,7 +31,7 @@
   background: var(--brand-primary);
 }
 
-/* People: round, light tint with coloured letters (H5 "OM", "LK", "YH") */
+/* people get round tiles with coloured letters */
 .avatar--round {
   border-radius: var(--radius-pill);
 }

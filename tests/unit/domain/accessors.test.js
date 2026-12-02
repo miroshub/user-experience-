@@ -2,7 +2,7 @@ const JobSeeker = require("../../../domain/JobSeeker");
 const Company = require("../../../domain/Company");
 const Admin = require("../../../domain/Admin");
 
-// The getters and setters from the class diagram, checked once each
+// the getters and setters checked once each
 describe("getters and setters", () => {
     it("User fields", () => {
         const user = new JobSeeker({ fullName: "Salma", email: "s@s.co" });

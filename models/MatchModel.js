@@ -20,11 +20,11 @@ const matchSchema = new mongoose.Schema({
     nudgedAt: { type: Date, default: null }
 });
 
-// One match per seeker + job, even if both sides press Interested at the same moment
+// one match per seeker and job even if both say interested at the same moment
 matchSchema.index({ seeker: 1, job: 1 }, { unique: true });
 matchSchema.index({ seeker: 1, lastActivity: -1 });
 matchSchema.index({ company: 1, lastActivity: -1 });
-// the daily nudge job (FR-28) only looks at open matches that went quiet
+// the daily nudge job only looks at open matches that went quiet
 matchSchema.index({ status: 1, lastActivity: 1 });
 
 module.exports = mongoose.model("Match", matchSchema);

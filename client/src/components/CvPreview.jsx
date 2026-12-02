@@ -1,8 +1,7 @@
 import { dateRange } from '../services/cvText'
 import { Chip } from './Chip'
 
-// H6 right side, "what recruiters see": the same layout as the exported PDF.
-// Problems are tinted amber and named in words ("Dates missing"), so colour is never the only sign.
+// the cv as recruiters see it and problems are named in words not just coloured
 export function CvPreview({ cv, missingSkill, onAddSkill }) {
   const contact = [cv.headline, cv.city, cv.email, cv.phone].filter(Boolean).join(' · ')
   const datesMissing = new Set(cv.rolesMissingDates)

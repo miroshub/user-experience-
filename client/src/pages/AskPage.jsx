@@ -5,6 +5,7 @@ import { AskJobRow } from '../components/AskJobRow'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { Icon } from '../components/Icon'
+import { VerifyDialog } from '../components/VerifyDialog'
 import { assistantApi } from '../services/AssistantApi'
 import { filterChips, jobCountText, withoutChip } from '../services/filters'
 import { swipeApi } from '../services/SwipeApi'
@@ -12,13 +13,15 @@ import './AskPage.css'
 
 const SUGGESTIONS = ['Internships that start after June', 'Which jobs fit my CV best?']
 
-// H7 Ask wuzzufny (FR-19 to FR-21): type in normal words, get filter chips and the jobs that match
+// ask in normal words and get filter chips and the matching jobs
 export function AskPage() {
-  const [data, setData] = useState(null) // { turns, filters, results }
+  const [data, setData] = useState(null) // the chat turns filters and results
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
   const [showJobs, setShowJobs] = useState(false)
   const [notice, setNotice] = useState(null)
+  // the interested swipe to repeat once the id is sent
+  const [verifyThen, setVerifyThen] = useState(null)
   const [newMatches, setNewMatches] = useState(0)
   const endRef = useRef(null)
 
@@ -27,7 +30,7 @@ export function AskPage() {
       .open()
       .then((answer) => {
         setData(answer)
-        // coming back to the page: the jobs for the last filters are shown straight away
+        // coming back shows the jobs for the last filters straight away
         setShowJobs(answer.turns.length > 0)
       })
       .catch((err) => setNotice({ text: err.message }))
@@ -64,7 +67,7 @@ export function AskPage() {
     }
   }
 
-  // Interested or Skip straight from the list, like on the swipe page
+  // interested or skip straight from the list
   async function swipe(job, interested) {
     setNotice(null)
     try {
@@ -81,7 +84,8 @@ export function AskPage() {
         setNotice({ text: `It's a match with ${job.company?.name || 'the company'}!`, link: { to: `/matches/${result.match.id}`, text: 'Say hi' } })
       }
     } catch (err) {
-      setNotice({ text: err.message, link: err.code === 'VERIFY_REQUIRED' ? { to: '/profile', text: 'Verify my ID' } : null })
+      if (err.code === 'VERIFY_REQUIRED') setVerifyThen(() => () => swipe(job, true))
+      else setNotice({ text: err.message })
     }
   }
 
@@ -207,6 +211,16 @@ export function AskPage() {
           )}
         </section>
       </div>
+      {verifyThen && (
+        <VerifyDialog
+          onCancel={() => setVerifyThen(null)}
+          onVerified={async () => {
+            const retry = verifyThen
+            setVerifyThen(null)
+            await retry()
+          }}
+        />
+      )}
     </AppLayout>
   )
 }

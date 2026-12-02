@@ -5,7 +5,7 @@ import { TextField } from '../TextField'
 import { TabStatus, UserCell, WarningDialog } from './AdminParts'
 import { useAdminData } from './useAdminData'
 
-// Find any account by name, company or email, and warn it even if it was never flagged
+// find any account and warn it even if it was never flagged
 export function UsersTab() {
   const [typed, setTyped] = useState('')
   const [search, setSearch] = useState('')

@@ -1,0 +1,24 @@
+@import './Dialog.css';
+
+.file-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.file-picker__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-picker__hint {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}

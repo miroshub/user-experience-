@@ -14,7 +14,7 @@ class MessageRepository {
         return this.#toDomain(doc);
     }
 
-    // The newest messages, returned oldest first so the chat reads top to bottom
+    // the newest messages returned oldest first so the chat reads top to bottom
     async findForMatch(matchId, limit = 200) {
         const docs = await MessageModel.find({ match: matchId }).sort({ sentAt: -1 }).limit(limit);
         return docs.reverse().map(doc => this.#toDomain(doc));

@@ -1,7 +1,7 @@
 const SwipeHandler = require("../../interfaces/SwipeHandler");
 const AppError = require("../../errors/AppError");
 
-// A company swipes on a seeker, for one of its jobs
+// a company swipes on a seeker for one of its jobs
 class CompanySwipeHandler extends SwipeHandler {
     #userRepository;
 

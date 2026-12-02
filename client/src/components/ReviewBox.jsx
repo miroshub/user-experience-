@@ -8,7 +8,7 @@ import './ReviewBox.css'
 
 const SERIOUS = ['Ghosted', 'No-show', 'Fake job / fake profile']
 
-// One review: stars, tags (serious ones marked in words, not only colour), comment, reply
+// one review with stars tags comment and reply
 function ReviewView({ review, label, children }) {
   return (
     <div className="review">
@@ -35,8 +35,8 @@ function ReviewView({ review, label, children }) {
   )
 }
 
-// FR-38 to FR-41 in the H4 "About this match" column
-export function ReviewBox({ matchId, side, names, status }) {
+// the review box reloads whenever the match changes
+export function ReviewBox({ matchId, side, names, version }) {
   const [box, setBox] = useState(null)
   const [writing, setWriting] = useState(false)
   const [replying, setReplying] = useState(false)
@@ -53,10 +53,10 @@ export function ReviewBox({ matchId, side, names, status }) {
       .catch(() => setBox(null))
   }, [matchId])
 
-  // the match closing or moving on can make a review possible, so reload then too
+  // closing the match or finishing a test can allow a review so reload then too
   useEffect(() => {
     load()
-  }, [load, status])
+  }, [load, version])
 
   async function run(change) {
     setError('')

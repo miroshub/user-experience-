@@ -1,6 +1,6 @@
 const Message = require("../domain/Message");
 
-// FR-22 and FR-25: messages, the system cards in the chat, and the video call
+// messages system cards and the video call
 class ChatService {
     #messageRepository;
     #matchRepository;
@@ -21,7 +21,7 @@ class ChatService {
         return this.#messageRepository.findForMatch(matchId);
     }
 
-    // Saves the message, then pushes it live to both sides (FR-22)
+    // saves the message then sends it live to both sides
     async send(user, matchId, text, now = new Date()) {
         const match = await this.#matchGuard.load(user, matchId);
         match.requireOpen();
@@ -38,7 +38,7 @@ class ChatService {
         return saved;
     }
 
-    // FR-25: the call link is made for this match. A card tells the other side to join.
+    // makes the call link for this match and a card tells the other side to join
     async startCall(user, matchId, now = new Date()) {
         const match = await this.#matchGuard.load(user, matchId);
         match.requireOpen();
@@ -52,7 +52,7 @@ class ChatService {
         return this.#videoCalls.linkFor(match.getMatchId());
     }
 
-    // System cards: interview booked, reminders, nudges, closing... They never count as a reply.
+    // system cards never count as a reply
     async postNotice(match, kind, text, interviewId = null, now = new Date()) {
         const notice = Message.notice(match.getMatchId(), kind, text, interviewId);
         notice.setSentAt(now);
@@ -61,18 +61,18 @@ class ChatService {
         return saved;
     }
 
-    // The status bar, the interview cards or the "waiting" label changed: both sides reload the match
+    // something on the match changed so both sides reload it
     statusChanged(match) {
         this.#notifier.toMatch(match, "match:status", { matchId: match.getMatchId(), status: match.getStatus() });
     }
 
-    // A notice outside the chat too, e.g. the company's nudge (shown as a toast in the app)
+    // a notice outside the chat shown as a toast
     notifyUsers(userIds, match, text) {
         this.#notifier.toUsers(userIds, "notice:new", { matchId: match.getMatchId(), text });
     }
 }
 
-// The name people see: the company name for companies, the full name for everyone else
+// the company name for companies and the full name for everyone else
 function nameOf(user) {
     if (user.getRole() === "company") return user.getCompanyName() || user.getFullName();
     return user.getFullName();

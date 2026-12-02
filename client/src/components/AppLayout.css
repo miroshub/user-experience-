@@ -14,7 +14,7 @@
   padding: 0;
 }
 
-/* ---- Sidebar (Figma 240 wide) ---- */
+/* sidebar */
 .sidebar {
   position: sticky;
   top: 0;
@@ -48,7 +48,7 @@
   list-style: none;
 }
 
-/* Figma "Nav item": active = tint + brand text + heavier weight, not colour alone */
+/* the active nav item uses a tint and bold text not just colour */
 .nav-item {
   display: flex;
   gap: 12px;
@@ -149,7 +149,7 @@
   color: var(--text-secondary);
 }
 
-/* Figma note: under 768px the sidebar becomes 4 bottom tabs */
+/* under 768px the sidebar becomes bottom tabs */
 @media (max-width: 767px) {
   .app-layout {
     flex-direction: column;

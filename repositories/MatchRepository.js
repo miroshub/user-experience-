@@ -3,7 +3,7 @@ const MatchModel = require("../models/MatchModel");
 const Match = require("../domain/Match");
 
 class MatchRepository {
-    // If both sides pressed Interested at the same moment, the unique index lets only one match in
+    // if both sides said interested at once the unique index lets only one match in
     async createOrGet(match) {
         try {
             const doc = await MatchModel.create({
@@ -39,7 +39,7 @@ class MatchRepository {
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // FR-28: open matches with no activity since the cutoff. The domain decides who is waiting.
+    // open matches quiet since the cutoff
     async findQuietSince(cutoff) {
         const docs = await MatchModel.find({
             status: { $nin: ["closed", "hired"] },

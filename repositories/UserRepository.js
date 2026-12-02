@@ -4,8 +4,7 @@ const UserFactory = require("../domain/UserFactory");
 
 const modelsByRole = { seeker: SeekerModel, company: CompanyModel, admin: AdminModel };
 
-// The only class that reads or writes the users collection.
-// It turns Mongoose documents into domain objects and back.
+// the only class that reads or writes users and it turns documents into domain objects
 class UserRepository {
     async create(user, passwordHash) {
         const Model = modelsByRole[user.getRole()];
@@ -24,7 +23,7 @@ class UserRepository {
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // Active seekers for a company's candidate cards, skipping the ones already swiped on
+    // active seekers for company candidate cards skipping ones already swiped on
     async findSeekers({ excludeIds = [] }, limit) {
         const docs = await SeekerModel.find({ _id: { $nin: excludeIds }, accountState: "active" })
             .sort({ createdAt: -1 })
@@ -32,7 +31,7 @@ class UserRepository {
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // login is an email or a phone number. Returns the hash too, for AuthService only.
+    // login is an email or phone and the hash is returned for the auth service only
     async findByLogin(login) {
         const value = login.trim();
         const doc = await UserModel.findOne({ $or: [{ email: value.toLowerCase() }, { phone: value }] });
@@ -48,7 +47,7 @@ class UserRepository {
         return (await UserModel.exists({ phone: phone.trim() })) !== null;
     }
 
-    // extraFields: storage-only fields that are not on the domain class, e.g. idDocumentId
+    // fields that are stored but not on the domain class
     async update(user, extraFields = {}) {
         const Model = modelsByRole[user.getRole()];
         const doc = await Model.findByIdAndUpdate(
@@ -59,7 +58,7 @@ class UserRepository {
         return doc ? this.#toDomain(doc) : null;
     }
 
-    // Admin "Users" tab: by name, company name or email. The text is escaped, never run as a pattern.
+    // search by name company or email and the text is escaped
     async search(text, limit) {
         const filter = { accountState: { $ne: "deleted" }, role: { $ne: "admin" } };
         if (text) {
@@ -70,13 +69,13 @@ class UserRepository {
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // FR-05: asking for the password again before deleting an account
+    // checks the password again before deleting an account
     async findPasswordHash(id) {
         const doc = await UserModel.findById(id, { passwordHash: 1 });
         return doc ? doc.passwordHash : null;
     }
 
-    // FR-05: the account stays as "Deleted user"; contact details and files are removed
+    // the account stays as deleted user and contact details and files are removed
     async anonymise(user, unusableHash) {
         const Model = modelsByRole[user.getRole()];
         await Model.updateOne({ _id: user.getUserId() }, {
@@ -93,7 +92,7 @@ class UserRepository {
             accountState: user.getAccountState(),
             ...user.getProfileFields()
         };
-        // leave empty contact fields out, so the unique indexes ignore them
+        // leave empty contact fields out so the unique indexes skip them
         if (user.getEmail()) doc.email = user.getEmail();
         if (user.getPhone()) doc.phone = user.getPhone();
         return doc;

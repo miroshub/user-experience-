@@ -1,13 +1,13 @@
 import { api } from './ApiClient'
 
-// FR-38 to FR-41: reviews after a match
+// reviews after a match
 export class ReviewApi {
-  // { canReview, mine, theirs, theyReviewed }
+  // whether you can review and both reviews
   forMatch(matchId) {
     return api.get(`/api/matches/${matchId}/reviews`)
   }
 
-  // { stars, tags, comment }
+  // the stars tags and comment
   submit(matchId, review) {
     return api.post(`/api/matches/${matchId}/reviews`, review)
   }
@@ -21,7 +21,7 @@ export class ReviewApi {
   }
 }
 
-// The tags the server accepts (Review.TAGS). The first three are "serious" (FR-42).
+// the tags the server accepts and the first three are serious
 export const REVIEW_TAGS = ['Ghosted', 'No-show', 'Fake job / fake profile', 'Rude']
 
 export const reviewApi = new ReviewApi()

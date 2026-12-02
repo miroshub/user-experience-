@@ -6,7 +6,7 @@ import { TextField } from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
 import './AuthPages.css'
 
-// Sign up (FR-01). No Figma frame: H1's layout with fields, option (b) agreed with the student.
+// the sign up page
 export function SignUpPage() {
   const [params] = useSearchParams()
   const role = params.get('role') === 'company' ? 'company' : 'seeker'

@@ -19,7 +19,7 @@ describe('format helpers', () => {
   })
 
   it('shows interview times in Cairo time, like H4', () => {
-    // 09:00 UTC is 11:00 in Cairo in November
+    // 9 in the morning utc is 11 in cairo in november
     expect(dayTimeText('2026-11-22T09:00:00Z')).toBe('Sun 22 Nov, 11:00')
     expect(meetingText({ type: 'video', dateTime: '2026-11-22T09:00:00Z' })).toBe('Sun 22 Nov · 11:00–11:30 · Video call in Wuzzufny')
     expect(meetingText({ type: 'in person', dateTime: '2026-11-22T09:00:00Z' })).toBe('Sun 22 Nov · 11:00–11:30 · In person')

@@ -1,7 +1,6 @@
 const mongoose = require("mongoose");
 
-// ERD table AIChat (user_message, ai_reply, suggested_filters). One chat per seeker:
-// every question and answer is a turn, and filters holds the chips shown right now.
+// one chat per seeker with every question as a turn and the chips shown now
 const filtersShape = {
     role: { type: String, default: null },
     skills: { type: [String], default: [] },

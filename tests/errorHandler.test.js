@@ -3,7 +3,7 @@ const request = require("supertest");
 const AppError = require("../errors/AppError");
 const errorHandler = require("../middleware/errorHandler");
 
-// A tiny app with routes that throw, so only the error handler is tested
+// a tiny app with routes that throw so only the error handler is tested
 function buildTestApp() {
     const app = express();
     app.use(express.json());

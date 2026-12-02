@@ -1,8 +1,7 @@
 const express = require("express");
 const { requireRole } = require("../middleware/auth");
 
-// H4 and H5: matches, chat, interviews and tests. The services check that the user
-// is one of the two members of the match (NFR-03); the roles here are the first gate.
+// the roles here are the first check and the services check the user is in the match
 function createMatchRoutes(matchController, chatController, interviewController, auth) {
     const router = express.Router();
     const member = [auth, requireRole("seeker", "company")];

@@ -1,6 +1,6 @@
 const ChatService = require("../services/ChatService");
 
-// A review as others see it. Hidden reviews are never sent to the reviewed person (NFR-08).
+// a review as others see it and hidden reviews are never sent
 function reviewToJson(review, reviewer = null) {
     return {
         id: review.getReviewId(),

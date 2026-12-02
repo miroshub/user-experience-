@@ -1,7 +1,7 @@
 const crypto = require("crypto");
 const AppError = require("../errors/AppError");
 
-// FR-05 "Your data": see what is stored, download it as one JSON file, delete the account.
+// see what is stored download it or delete the account
 class DataService {
     #accountDataRepository;
     #userRepository;
@@ -28,14 +28,14 @@ class DataService {
         return { exportedAt: now.toISOString(), profile, ...data };
     }
 
-    // The password is asked again, so a borrowed phone cannot delete someone's account
+    // the password is asked again so a borrowed phone cannot delete the account
     async deleteAccount(user, password, now = new Date()) {
         this.#requireMember(user);
         const hash = await this.#userRepository.findPasswordHash(user.getUserId());
         const ok = typeof password === "string" && hash && await this.#passwordHasher.compare(password, hash);
         if (!ok) throw new AppError("That password is not right", 400, "WRONG_PASSWORD");
 
-        // Open matches are closed with a reason, so the other side is not left waiting (FR-29)
+        // open matches are closed with a reason so nobody is left waiting
         for (const match of await this.#matchRepository.findForUser(user.getUserId())) {
             if (match.isClosed()) continue;
             match.close("Account deleted", now, match.sideOf(user.getUserId()));
@@ -45,7 +45,7 @@ class DataService {
 
         await this.#accountDataRepository.deleteOwnData(user.getUserId());
         user.anonymise();
-        // nobody can log in with a random hash nobody knows
+        // a random hash so nobody can log in
         const unusable = await this.#passwordHasher.hash(crypto.randomBytes(32).toString("hex"));
         await this.#userRepository.anonymise(user, unusable);
     }

@@ -7,15 +7,14 @@ import { Dialog } from './Dialog'
 import { Icon } from './Icon'
 import { SegmentedControl } from './SegmentedControl'
 
-// H5 "Book an interview". The same dialog also picks a new time (FR-24):
-// mode "book" (company), "ask" (seeker asks for another time), "suggest" (company offers another time).
+// the same dialog books an interview or asks for or suggests a new time
 const TEXT = {
   book: { title: 'Book an interview', submit: 'Send invite' },
   ask: { title: 'Ask for another time', submit: 'Send request' },
   suggest: { title: 'Suggest another time', submit: 'Send new time' },
 }
 
-// Free slots arrive as ISO strings; the chips group them by day
+// free slots come as iso strings and the chips group them by day
 function groupByDay(slots) {
   const days = []
   for (const slot of slots) {

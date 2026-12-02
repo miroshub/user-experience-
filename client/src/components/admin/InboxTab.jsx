@@ -10,7 +10,7 @@ function waitingText(hours) {
   return `Waiting ${Math.floor(hours / 24)} days`
 }
 
-// FR-37: the shared support inbox, the longest wait first. Over 24 hours is marked in words.
+// the support inbox with the longest wait first and over 24 hours marked in words
 export function InboxTab() {
   const loader = useCallback(() => adminApi.inbox(), [])
   const { items, error, notice, busy, run } = useAdminData(loader)

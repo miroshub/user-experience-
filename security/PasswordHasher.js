@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs");
 
-// Wraps bcrypt so services never call the library directly (and tests can use fewer rounds)
+// wraps bcrypt so services never call the library directly
 class PasswordHasher {
     #rounds;
 

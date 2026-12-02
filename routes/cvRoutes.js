@@ -2,7 +2,7 @@ const express = require("express");
 const upload = require("../middleware/upload");
 const { requireRole } = require("../middleware/auth");
 
-// H6 My CV (FR-08 to FR-10). Seekers only; each seeker only ever sees their own CV.
+// seekers only and each one only sees their own cv
 function createCvRoutes(cvController, auth) {
     const router = express.Router();
     const seeker = [auth, requireRole("seeker")];

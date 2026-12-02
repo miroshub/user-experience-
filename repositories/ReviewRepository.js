@@ -6,7 +6,7 @@ const AppError = require("../errors/AppError");
 const COUNTING = ["hidden", "visible"];
 
 class ReviewRepository {
-    // The unique index on { match, reviewer } is the last line of NFR-08 "once each"
+    // the unique index makes sure each side reviews once
     async create(review) {
         try {
             const doc = await ReviewModel.create({
@@ -45,38 +45,38 @@ class ReviewRepository {
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // FR-39: the reviews about one person that others may read
+    // the reviews about one person that others can read
     async findVisibleAbout(userId, limit = 50) {
         const docs = await ReviewModel.find({ reviewee: userId, status: { $in: ["visible", "disputed"] } })
             .sort({ createdAt: -1 }).limit(limit);
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // FR-42: the reviews about one person that still count (not disputed, not removed)
+    // the reviews about one person that still count
     async findCountingAbout(userId) {
         const docs = await ReviewModel.find({ reviewee: userId, status: { $in: COUNTING } });
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // FR-42: who got a counting review lately, so the daily check does not scan everyone
+    // who got a counting review lately so the daily check does not scan everyone
     async findRecentReviewees(since) {
         const ids = await ReviewModel.distinct("reviewee", { createdAt: { $gte: since }, status: { $in: COUNTING } });
         return ids.map(String);
     }
 
-    // NFR-08: the daily job reveals hidden reviews older than 14 days
+    // reviews hidden for more than 14 days
     async findHiddenBefore(cutoff) {
         const docs = await ReviewModel.find({ status: "hidden", createdAt: { $lte: cutoff } });
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // FR-43: the moderators' queue, the one waiting longest first
+    // the disputed reviews waiting longest first
     async findDisputed() {
         const docs = await ReviewModel.find({ status: "disputed" }).sort({ updatedAt: 1 });
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // FR-39: average stars and count from visible reviews, for many people in one query
+    // average stars and count for many people in one query
     async ratingsFor(userIds) {
         const ids = userIds.filter(id => mongoose.isValidObjectId(id)).map(id => new mongoose.Types.ObjectId(id));
         if (ids.length === 0) return new Map();

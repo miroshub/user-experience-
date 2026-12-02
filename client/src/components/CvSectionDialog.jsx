@@ -4,7 +4,7 @@ import { Dialog } from './Dialog'
 import { SkillEditor } from './SkillEditor'
 import { TextField } from './TextField'
 
-// No Figma frame for the section forms: they reuse the H5 dialog and the H10 fields and skill chips.
+// the section forms reuse the dialog fields and skill chips
 const TITLES = {
   summary: { title: 'About me', subtitle: 'Two or three sentences. An ATS likes it under 60 words.' },
   experience: { title: 'Experience', subtitle: 'Jobs, internships, freelance work or big projects.' },
@@ -20,7 +20,7 @@ function wordCount(text) {
   return words[0] === '' ? 0 : words.length
 }
 
-// Bullet points are typed one per line
+// bullet points are typed one per line
 function toLines(bullets) {
   return bullets.join('\n')
 }
@@ -29,7 +29,7 @@ function fromLines(text) {
   return text.split('\n').map((line) => line.trim()).filter(Boolean)
 }
 
-// FR-08: one part of the CV form. focusIndex: the role to jump to from "Add dates".
+// one part of the cv form and focus index is the role to jump to
 export function CvSectionDialog({ section, cv, focusIndex, onSave, onClose }) {
   const [summary, setSummary] = useState(cv.summary)
   const [roles, setRoles] = useState(() => cv.experience.map((r) => ({ ...r, bulletText: toLines(r.bullets) })))

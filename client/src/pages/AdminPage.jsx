@@ -11,7 +11,7 @@ import { useAuth } from '../context/AuthContext'
 import './ProfilePage.css'
 import './AdminPage.css'
 
-// One entry per tab. A new tab is one more line here (Open/Closed); the server decides who sees it.
+// one entry per tab so a new tab is one more line here
 const TABS = {
   flags: { label: 'Spam flags', title: 'Flagged accounts', Tab: FlagsTab },
   reviews: { label: 'Disputed reviews', title: 'Disputed reviews', Tab: ReviewsTab },
@@ -22,8 +22,7 @@ const TABS = {
 
 const ROLE_TEXT = { moderator: 'Moderator', support: 'Support' }
 
-// L11 admin dashboard (FR-33): a top menu with only this admin role's tabs, and Log out.
-// No Figma frame: built from the H8 cards, the H9 segmented control and the H5 dialogs.
+// the admin dashboard with only the tabs this admin role can see
 export function AdminPage() {
   const { user, logOut } = useAuth()
   const { tab } = useParams()

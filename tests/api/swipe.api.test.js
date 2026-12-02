@@ -8,7 +8,7 @@ const PNG = Buffer.from(
 );
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Follows Activity diagram 1 "swipe to match", end to end
+// the swipe to match flow end to end
 describe("jobs, swipes and matches API", () => {
     let app;
     let stop;
@@ -23,7 +23,7 @@ describe("jobs, swipes and matches API", () => {
         ids[name] = res.body.data.user.id;
     }
 
-    // make accounts look older than a day, so only the rules a test wants are hit
+    // make accounts look older than a day so only the rules a test wants are hit
     async function age(name) {
         await UserModel.collection.updateOne({ _id: UserModel.castObject({ _id: ids[name] })._id }, { $set: { createdAt: new Date(Date.now() - 3 * DAY_MS) } });
     }
@@ -126,7 +126,7 @@ describe("jobs, swipes and matches API", () => {
     });
 
     it("puts likely spam in Check later (FR-18)", async () => {
-        // a brand-new account with an empty profile = 2 rules hit
+        // a brand new account with an empty profile hits 2 rules
         await verify("spammy");
         await request(app).post("/api/swipes").set(as("spammy")).send({ jobId: ids.frontend, interested: true });
 

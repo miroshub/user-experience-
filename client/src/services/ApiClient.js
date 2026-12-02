@@ -1,6 +1,6 @@
 const TOKEN_KEY = 'wuzzufny.token'
 
-// One place that talks to the Express API. It adds the login token and turns errors into messages.
+// the one place that calls the api and it adds the token and turns errors into messages
 export class ApiClient {
   getToken() {
     try {
@@ -15,7 +15,7 @@ export class ApiClient {
       if (token) localStorage.setItem(TOKEN_KEY, token)
       else localStorage.removeItem(TOKEN_KEY)
     } catch {
-      // private browsing can block storage; the user just has to log in again next time
+      // private browsing can block storage so the user logs in again next time
     }
   }
 
@@ -23,7 +23,7 @@ export class ApiClient {
     const headers = {}
     const token = this.getToken()
     if (token) headers.Authorization = `Bearer ${token}`
-    // A file upload (FormData) sets its own Content-Type; everything else is JSON
+    // a file upload sets its own content type and everything else is json
     const isFile = body instanceof FormData
     if (body !== undefined && !isFile) headers['Content-Type'] = 'application/json'
 
@@ -43,7 +43,7 @@ export class ApiClient {
     if (!response.ok) {
       const error = new Error(json.message || 'Something went wrong')
       error.status = response.status
-      error.code = json.code // e.g. "VERIFY_REQUIRED" or "DAILY_LIMIT"
+      error.code = json.code // a code like verify required or daily limit
       throw error
     }
     return json.data
@@ -53,7 +53,7 @@ export class ApiClient {
     return this.request('GET', url)
   }
 
-  // A file (like the CV PDF) as a Blob, with the login token
+  // a file like the cv pdf as a blob with the token
   async getFile(url) {
     const token = this.getToken()
     let response

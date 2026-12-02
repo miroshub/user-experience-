@@ -1,7 +1,6 @@
 const { Server } = require("socket.io");
 
-// Live updates (FR-22). Every socket logs in with the same JWT as the REST API.
-// Rooms: "user:<id>" for each person, "match:<id>" for an open chat (NFR-03: members only).
+// every socket logs in with the same token and joins its own room and open chat rooms
 class SocketServer {
     #tokenService;
     #userRepository;
@@ -38,7 +37,7 @@ class SocketServer {
     #onConnect(socket) {
         socket.join(`user:${socket.data.userId}`);
 
-        // The client asks to watch one chat. Only the two members get in.
+        // the client asks to watch one chat and only its two members get in
         socket.on("match:join", async (matchId, answer) => {
             const match = await this.#matchRepository.findById(matchId);
             const allowed = match !== null && match.involves(socket.data.userId);

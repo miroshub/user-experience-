@@ -16,7 +16,7 @@ class SwipeRepository {
             });
             return this.#toDomain(doc);
         } catch (err) {
-            // the unique index: this side already swiped on this seeker + job
+            // this side already swiped on this seeker and job
             if (err.code === 11000) throw new AppError("You already swiped on this", 409);
             throw err;
         }
@@ -37,7 +37,7 @@ class SwipeRepository {
         return docs.map(doc => doc.job);
     }
 
-    // "Saved jobs" for the CV check (FR-09): the jobs the seeker said Interested to
+    // the jobs the seeker said interested to
     async findInterestedJobIds(seekerId) {
         const docs = await SwipeModel.find({ seeker: seekerId, swipedBy: "seeker", isInterested: true }, { job: 1 });
         return docs.map(doc => doc.job);
@@ -48,7 +48,7 @@ class SwipeRepository {
         return docs.map(doc => doc.seeker);
     }
 
-    // The seekers' own swipes on one job, to see which of them were flagged as spam
+    // the swipes on one job to see which were flagged as spam
     async findSeekerSwipesForJob(jobId) {
         const docs = await SwipeModel.find({ job: jobId, swipedBy: "seeker" });
         return docs.map(doc => this.#toDomain(doc));

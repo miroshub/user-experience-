@@ -7,13 +7,12 @@ class FileService {
         this.#fileRepository = fileRepository;
     }
 
-    // Public files (logos, job images) are open to any logged-in user.
-    // Private files (ID scans, CVs) only to their owner. Admin access to CVs comes later.
+    // public files are open to anyone and private files only to their owner
     async getFile(fileId, user) {
         const info = await this.#fileRepository.findInfo(fileId);
-        // "not found" for private files too, so nobody can test which file ids exist
+        // private files also say not found so nobody can guess which ids exist
         if (!info) throw new AppError("File not found", 404);
-        if (!info.isPublic && info.ownerId !== user.getUserId()) throw new AppError("File not found", 404);
+        if (!info.isPublic && (!user || info.ownerId !== user.getUserId())) throw new AppError("File not found", 404);
         return { info, stream: this.#fileRepository.openDownload(fileId) };
     }
 }

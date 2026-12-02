@@ -13,7 +13,7 @@ function review(stars, tags = [], daysAgo = 1) {
     return new Review({ matchId: "m", reviewerId: "x", revieweeId: "u1", stars, tags, createdAt: new Date(now.getTime() - daysAgo * DAY) });
 }
 
-// FR-42 uses the same FlagChecker as spam, with minHits = 1
+// review flags use the same checker as spam with one hit needed
 const checker = new FlagChecker([new SeriousTagsRule(3, 30), new LowAverageRule(2, 5)], 1);
 
 describe.each([SeriousTagsRule, LowAverageRule])("%o follows FlagRule (Liskov)", RuleClass => {
@@ -43,7 +43,7 @@ describe("FR-42 review flags", () => {
     });
 
     it("an average under 2 stars from at least 5 reviews flags the account", () => {
-        const low = [review(1), review(1), review(2), review(2), review(3)]; // 1.8
+        const low = [review(1), review(1), review(2), review(2), review(3)]; // an average under 2
         expect(checker.evaluate(user, { now, reviews: low }).reasons).toEqual(["Average under 2 stars from 5+ reviews"]);
     });
 

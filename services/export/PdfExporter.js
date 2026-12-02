@@ -6,8 +6,7 @@ const DARK = "#14201B";
 const GREY = "#4A5A53";
 const LINE = "#E2DDD2";
 
-// FR-10, from the class diagram: export(cv) makes the PDF with pdfkit.
-// Same layout as the "what recruiters see" preview on H6, 1 to 2 A4 pages.
+// makes the cv pdf with pdfkit in the same layout as the preview
 class PdfExporter extends CvExporter {
     export(cv) {
         return new Promise((resolve, reject) => {
@@ -40,7 +39,7 @@ class PdfExporter extends CvExporter {
         doc.moveDown(0.6);
     }
 
-    // a bold line on the left, dates on the right
+    // a bold line on the left and dates on the right
     #row(doc, left, right) {
         const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
         const y = doc.y;

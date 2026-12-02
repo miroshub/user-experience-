@@ -8,8 +8,7 @@ function isText(value) {
     return typeof value === "string" && value.trim() !== "";
 }
 
-// Parent class from the class diagram. JobSeeker, Company and Admin extend it.
-// No password here: only AuthService and UserRepository ever see the hash.
+// the parent class for seekers companies and admins and the password hash never lives here
 class User {
     #userId;
     #fullName;
@@ -19,7 +18,7 @@ class User {
     #isVerified;
     #accountState;
     #createdAt;
-    // H8: "Verified once on 12 Oct. You won't be asked again."
+    // the verified line on the profile page
     #verifiedAt;
 
     constructor(data) {
@@ -36,13 +35,13 @@ class User {
 
     getVerifiedAt() { return this.#verifiedAt; }
 
-    // FR-03 / FR-04: verified once, with the date it happened
+    // verified once with the date
     markVerified(now = new Date()) {
         this.#isVerified = true;
         this.#verifiedAt = now;
     }
 
-    // not in the class diagram: the spam rule "account less than 1 day old" (FR-18) needs it
+    // the new account spam rule needs it
     getCreatedAt() { return this.#createdAt; }
 
     getUserId() { return this.#userId; }
@@ -69,7 +68,7 @@ class User {
     getAccountState() { return this.#accountState; }
     setAccountState(value) { this.#accountState = value; }
 
-    // The pure part of sign-up: are the account details valid? Saving is AuthService's job.
+    // checks the sign up details and the auth service saves them
     signUp() {
         if (!isText(this.#fullName)) throw new AppError("Full name is required", 400);
         if (!this.#email && !this.#phone) throw new AppError("Email or phone number is required", 400);
@@ -78,8 +77,7 @@ class User {
         this.#fullName = this.#fullName.trim();
     }
 
-    // The pure part of log-in: AuthService has already checked the password,
-    // here the account itself must be allowed in
+    // the password is already checked so here the account must be allowed in
     logIn() {
         if (this.#accountState === "deleted") throw new AppError("Please log in", 401);
         if (this.#accountState === "suspended") {
@@ -87,15 +85,14 @@ class User {
         }
     }
 
-    // FR-06: every kind of user can write to support (class diagram: contactSupport())
+    // every kind of user can write to support
     contactSupport(topic, message, now = new Date()) {
         const ticket = new SupportTicket({ userId: this.#userId, topic, message, createdAt: now });
         ticket.validate();
         return ticket;
     }
 
-    // FR-05: the account stays only as "Deleted user", so the other side's chats still make sense.
-    // Contact details and profile fields are wiped; subclasses clear their own fields.
+    // the account stays as deleted user so chats still make sense and personal fields are wiped
     anonymise() {
         this.#fullName = "Deleted user";
         this.#email = null;
@@ -108,12 +105,12 @@ class User {
 
     clearProfile() {}
 
-    // Tokens are not stored on the server, so logging out only means the client forgets its token
+    // tokens are not stored on the server so logging out only means the client forgets it
     logOut() {
         return true;
     }
 
-    // Fields that only some kinds of user have. Subclasses add theirs.
+    // fields only some users have and subclasses add theirs
     getProfileFields() {
         return {};
     }

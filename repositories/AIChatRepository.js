@@ -1,7 +1,7 @@
 const AIChatModel = require("../models/AIChatModel");
 const AIChat = require("../domain/AIChat");
 
-const KEEP_TURNS = 50; // the whole chat is kept for the page, only the last 6 turns go to the model
+const KEEP_TURNS = 50; // the whole chat is kept but only the last six turns go to the model
 
 function filtersFromDoc(filters) {
     if (!filters) return {};
@@ -17,12 +17,12 @@ function filtersFromDoc(filters) {
 class AIChatRepository {
     #model;
 
-    // The AIModel is given to every AIChat this repository builds (chosen in container.js)
+    // every chat this builds gets the ai model picked in the container
     constructor(model) {
         this.#model = model;
     }
 
-    // A seeker who never asked anything gets a new, empty chat (saved on the first question)
+    // a seeker who never asked gets a new empty chat saved on the first question
     async findOrStart(seekerId) {
         const doc = await AIChatModel.findOne({ seeker: seekerId });
         if (!doc) return new AIChat({ seekerId }, this.#model);

@@ -1,6 +1,6 @@
 import './Stars.css'
 
-// Five stars, filled up to the value. The number is always said in words too (never colour alone).
+// five stars filled up to the value with the number also in words
 export function Stars({ value, size = 'md' }) {
   return (
     <span className={`stars stars--${size}`} role="img" aria-label={`${value} out of 5 stars`}>
@@ -13,7 +13,7 @@ export function Stars({ value, size = 'md' }) {
   )
 }
 
-// FR-39 on cards: "★ 4.5 · 3 reviews", or nothing until someone has a visible review
+// the average stars on cards or nothing until there is a visible review
 export function RatingTag({ rating }) {
   if (!rating) return null
   return (
@@ -30,7 +30,7 @@ export function RatingTag({ rating }) {
   )
 }
 
-// The star picker in the review form: a radio group, so arrow keys and screen readers work
+// the star picker is a radio group so arrow keys work
 export function StarPicker({ value, onChange }) {
   return (
     <div className="star-picker" role="radiogroup" aria-labelledby="stars-label">

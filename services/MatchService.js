@@ -23,20 +23,20 @@ class MatchService {
         this.#chatService = chatService;
     }
 
-    // Each match with its job, "the other person" and its interviews (H4 left column)
+    // each match with its job the other person and interviews
     async listForUser(user) {
         const matches = await this.#matchRepository.findForUser(user.getUserId());
         return this.#withDetails(user, matches);
     }
 
-    // One match for the H4 chat and the "About this match" column
+    // one match for the chat and the about this match column
     async getOne(user, matchId) {
         const match = await this.#matchGuard.load(user, matchId);
         const [item] = await this.#withDetails(user, [match]);
         return { ...item, callLink: this.#chatService.callLink(match), mySide: match.sideOf(user.getUserId()) };
     }
 
-    // FR-27: the company moves the status bar to Offer or Hired. Earlier steps move by themselves.
+    // the company moves the status to offer or hired
     async moveStatus(company, matchId, status, now = new Date()) {
         const match = await this.#matchGuard.loadAs(company, matchId, "company");
         if (!COMPANY_STEPS.includes(status)) throw new AppError("The status can be moved to offer or hired", 400);
@@ -49,7 +49,7 @@ class MatchService {
         return match;
     }
 
-    // FR-29: closing needs a reason, and the other side sees it in the chat. No silent closing.
+    // closing needs a reason and the other side sees it in the chat
     async close(user, matchId, reason, now = new Date()) {
         const match = await this.#matchGuard.load(user, matchId);
         if (typeof reason === "string" && reason.trim().length > 200) {
@@ -63,8 +63,7 @@ class MatchService {
         return match;
     }
 
-    // FR-28, the daily job: for every match where the company has been quiet for 5 days,
-    // one card in the chat and a reminder to the company. Returns how many were sent.
+    // the daily job sends a nudge for every match where the company has been quiet for 5 days
     async sendNudges(now = new Date()) {
         const cutoff = new Date(now.getTime() - WAITING_DAYS * DAY_MS);
         const quiet = await this.#matchRepository.findQuietSince(cutoff);

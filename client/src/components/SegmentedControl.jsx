@@ -1,6 +1,6 @@
 import './SegmentedControl.css'
 
-// The grey pill with one white option: H9 "To review / Check later" and H10 "Where"
+// the grey pill with one white selected option
 export function SegmentedControl({ label, options, value, onChange, size = 'md' }) {
   return (
     <div className={`segmented segmented--${size}`} role="radiogroup" aria-label={label}>

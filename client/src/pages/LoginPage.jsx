@@ -6,7 +6,7 @@ import { TextField } from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
 import './AuthPages.css'
 
-// Log in (FR-02). No Figma frame: H1's layout with fields, option (b) agreed with the student.
+// the log in page
 export function LoginPage() {
   const [login, setLogin] = useState('')
   const [password, setPassword] = useState('')

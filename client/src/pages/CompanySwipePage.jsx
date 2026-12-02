@@ -8,8 +8,10 @@ import { Icon } from '../components/Icon'
 import { KeyHints } from '../components/KeyHints'
 import { MatchDialog } from '../components/MatchDialog'
 import { SegmentedControl } from '../components/SegmentedControl'
+import { VerifyDialog } from '../components/VerifyDialog'
 import { RatingTag } from '../components/Stars'
 import { useAuth } from '../context/AuthContext'
+import { useDragSwipe } from '../hooks/useDragSwipe'
 import { useSwipeKeys } from '../hooks/useSwipeKeys'
 import { displayName, initials, shortMoney, shortName, workModeText } from '../services/format'
 import { jobApi } from '../services/JobApi'
@@ -18,16 +20,16 @@ import './SwipePage.css'
 
 const FEED_SIZE = 20
 
-// The same words the server's spam rules use (FR-18). Two or more = "Check later".
+// the same words the spam rules use and two or more means check later
 const CHECK_LATER_RULES = ['Account less than 1 day old', 'Not verified', 'Interested in 50+ jobs today', 'Empty profile']
 
 function countText(list) {
   return list.length >= FEED_SIZE ? `${FEED_SIZE}+` : String(list.length)
 }
 
-function CandidateCard({ card, flagged }) {
+function CandidateCard({ card, flagged, dragProps = {} }) {
   return (
-    <article className="swipe-card candidate-card" aria-label={`Candidate ${shortName(card.fullName)}`}>
+    <article className="swipe-card candidate-card" aria-label={`Candidate ${shortName(card.fullName)}`} {...dragProps}>
       <div className="candidate-card__head">
         <span className="candidate-card__avatar" aria-hidden="true">
           {initials(card.fullName)}
@@ -72,7 +74,7 @@ function CandidateCard({ card, flagged }) {
   )
 }
 
-// H9 Company swipes candidates (FR-16, FR-18)
+// the company swipes on candidates
 export function CompanySwipePage() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -81,6 +83,8 @@ export function CompanySwipePage() {
   const [jobs, setJobs] = useState(null)
   const [tab, setTab] = useState('review')
   const [notice, setNotice] = useState(null)
+  // the swipe to repeat once the id is sent
+  const [verifyThen, setVerifyThen] = useState(null)
   const [matches, setMatches] = useState([])
   const [matchWith, setMatchWith] = useState(null)
   const busy = useRef(false)
@@ -102,7 +106,7 @@ export function CompanySwipePage() {
     loadMatches()
   }, [loadMatches])
 
-  // The feed remembers which job it is for, so switching jobs shows "Finding candidates…" until the new one arrives
+  // the feed remembers its job so switching jobs shows loading until the new one arrives
   const [loadedFeed, setLoadedFeed] = useState(null)
   useEffect(() => {
     if (!jobId) return
@@ -117,7 +121,7 @@ export function CompanySwipePage() {
   const list = feed ? feed[listName] : []
   const top = list[0]
 
-  // name is fixed when the swipe starts, so switching tabs mid-swipe cannot touch the wrong list
+  // the tab is fixed when the swipe starts so switching tabs cannot touch the wrong list
   function setList(name, update) {
     setLoadedFeed((current) => ({ ...current, [name]: update(current[name]) }))
   }
@@ -136,13 +140,15 @@ export function CompanySwipePage() {
       }
     } catch (error) {
       setList(name, (current) => [top, ...current.filter((c) => c.id !== top.id)])
-      setNotice(error.message)
+      if (error.code === 'VERIFY_REQUIRED') setVerifyThen(() => () => swipe(true))
+      else setNotice(error.message)
     } finally {
       busy.current = false
     }
   }
 
-  useSwipeKeys({ onLeft: () => swipe(false), onRight: () => swipe(true), enabled: !matchWith })
+  useSwipeKeys({ onLeft: () => swipe(false), onRight: () => swipe(true), enabled: !matchWith && !verifyThen })
+  const dragProps = useDragSwipe({ onLeft: () => swipe(false), onRight: () => swipe(true), enabled: !matchWith && !verifyThen })
 
   function pickJob(event) {
     if (event.target.value === 'new') navigate('/jobs/new')
@@ -204,7 +210,7 @@ export function CompanySwipePage() {
             <div className="card-stack card-stack--tall" data-left={Math.min(list.length, 3)}>
               <span className="card-stack__ghost card-stack__ghost--back" aria-hidden="true" />
               <span className="card-stack__ghost card-stack__ghost--middle" aria-hidden="true" />
-              {top && <CandidateCard key={top.id} card={top} flagged={tab === 'later'} />}
+              {top && <CandidateCard key={top.id} card={top} flagged={tab === 'later'} dragProps={dragProps} />}
               {!top && (
                 <div className="swipe-card swipe-card--empty">
                   <p className="swipe-card__empty-title">{feed ? 'Nobody left to review' : 'Finding candidates…'}</p>
@@ -281,6 +287,16 @@ export function CompanySwipePage() {
         </div>
       </div>
 
+      {verifyThen && (
+        <VerifyDialog
+          onCancel={() => setVerifyThen(null)}
+          onVerified={async () => {
+            const retry = verifyThen
+            setVerifyThen(null)
+            await retry()
+          }}
+        />
+      )}
       {matchWith && (
         <MatchDialog
           you={{ name: displayName(user), shape: 'square' }}

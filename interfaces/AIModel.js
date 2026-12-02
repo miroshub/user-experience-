@@ -1,18 +1,15 @@
-// Interface from the class diagram: one AI provider (GeminiFlash, Haiku, Sonnet, MockModel).
-// AIChat only knows this interface, so a new provider is one new class (Open/Closed)
-// and any provider can replace another (Liskov). This is the Strategy pattern.
+// one ai provider and the chat only knows this so any provider can replace another
 class AIModel {
     constructor() {
         if (new.target === AIModel) throw new Error("AIModel is an interface");
     }
 
-    // Short name shown in logs, e.g. "gemini"
+    // short name shown in logs
     getName() {
         throw new Error("getName not implemented");
     }
 
-    // prompt = { system: "...", messages: [{ role: "user" | "assistant", text: "..." }] }
-    // Resolves to the model's answer as plain text.
+    // takes the system text and the messages and returns the model answer as plain text
     async connect(prompt) {
         throw new Error("connect not implemented");
     }

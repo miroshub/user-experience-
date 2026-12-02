@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import './SkillEditor.css'
 
-// H10 "Skills you want": chips with ×, and "+ Add skill" that turns into a small box
+// skill chips and an add skill button that turns into a small box
 export function SkillEditor({ skills, onChange }) {
   const [adding, setAdding] = useState(false)
   const [text, setText] = useState('')

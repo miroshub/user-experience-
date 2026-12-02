@@ -1,7 +1,7 @@
 import hills from '../assets/icons/cover-hills.svg'
 import sun from '../assets/icons/cover-sun.svg'
 
-// The job's cover image, or the Figma placeholder art (dark sky, green hills, a moon) when there is none
+// the job cover image or the placeholder art when there is none
 export function JobCover({ src, className = '', children }) {
   return (
     <div className={`job-cover ${className}`}>

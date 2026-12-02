@@ -2,7 +2,7 @@ import radioOn from '../assets/icons/radio-on.svg'
 import radioOff from '../assets/icons/radio-off.svg'
 import './RoleOption.css'
 
-// One of the two big choice cards on H1. A real radio input underneath, so keyboard and screen readers work.
+// one of the two big role cards with a real radio input for keyboard users
 export function RoleOption({ value, title, description, icon, checked, onChange }) {
   return (
     <label className={checked ? 'role-option role-option--checked' : 'role-option'}>

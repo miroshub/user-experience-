@@ -5,7 +5,7 @@ const Job = require("../../../domain/Job");
 const LIMIT = 50;
 const now = new Date("2026-11-15T12:00:00");
 
-// Fakes stand in for the database and the spam checker (Dependency Inversion)
+// fakes stand in for the database and the spam checker
 function makeHandler(interestedEarlierToday, flagged = false) {
     const spamCalls = [];
     const raised = [];

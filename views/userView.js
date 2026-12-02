@@ -1,4 +1,4 @@
-// The password hash never reaches this file: domain users do not carry it
+// the password hash never reaches this file
 function userToJson(user) {
     return {
         id: user.getUserId(),
@@ -10,7 +10,7 @@ function userToJson(user) {
         verifiedAt: user.getVerifiedAt(),
         accountState: user.getAccountState(),
         ...user.getProfileFields(),
-        // FR-33: the admin dashboard shows only these tabs
+        // the admin dashboard shows only these tabs
         ...(user.getRole() === "admin" ? { tabs: user.getTabs() } : {})
     };
 }

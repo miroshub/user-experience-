@@ -8,8 +8,7 @@ const PNG = Buffer.from(
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
 
-// Phase 3: chat (FR-22), Activity diagram 2 "book an interview" (FR-23, FR-24),
-// video call (FR-25), quick test (FR-26), status bar (FR-27), nudge (FR-28), close (FR-29)
+// chat interviews video calls tests status nudges and closing
 describe("matches, chat and interviews API", () => {
     let app;
     let container;

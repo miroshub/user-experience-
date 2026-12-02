@@ -1,6 +1,6 @@
 const FlagRule = require("../../interfaces/FlagRule");
 
-// FR-42: an average under 2 stars, from at least 5 reviews
+// an average under 2 stars from at least 5 reviews
 class LowAverageRule extends FlagRule {
     #maxAverage;
     #minReviews;

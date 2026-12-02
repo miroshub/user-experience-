@@ -46,7 +46,7 @@ class InterviewRepository {
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // Meetings (not tests) in these matches between two times, to hide slots that are taken
+    // meetings between two times so taken slots are hidden
     async findMeetingsBetween(matchIds, from, to) {
         const docs = await InterviewModel.find({
             match: { $in: matchIds },
@@ -56,7 +56,7 @@ class InterviewRepository {
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // FR-23: confirmed meetings that start within the next hour and were not reminded yet
+    // confirmed meetings in the next hour that were not reminded
     async findDueForReminder(now) {
         const docs = await InterviewModel.find({
             status: "confirmed",

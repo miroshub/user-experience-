@@ -14,7 +14,7 @@ import { ProfilePage } from './pages/ProfilePage'
 import { DataPage } from './pages/DataPage'
 import { AdminPage } from './pages/AdminPage'
 
-// Logged-in users skip the welcome pages; logged-out users cannot open the app pages
+// signed in users skip the welcome pages and signed out users cannot open the app
 function OnlyLoggedOut({ children }) {
   const { user, checking } = useAuth()
   if (checking) return null
@@ -27,13 +27,13 @@ function OnlyLoggedIn({ children }) {
   return user ? children : <Navigate to="/login" replace />
 }
 
-// Shows the page for the user's role: { seeker: <A />, company: <B /> }. Anyone else goes home.
+// shows the page for the user role and sends anyone else home
 function ByRole({ pages }) {
   const { user } = useAuth()
   return pages[user.role] || <Navigate to="/home" replace />
 }
 
-// Seekers and companies start on the swipe page; admins on their dashboard (FR-33)
+// seekers and companies start on the swipe page and admins on their dashboard
 function Home() {
   const { user } = useAuth()
   return <Navigate to={user.role === 'admin' ? '/admin' : '/swipe'} replace />

@@ -1,5 +1,4 @@
-// H8 Trust centre, the user's side: account health and warning history (FR-07)
-// and talking to support (FR-06). Replies and warnings show up here, never by email.
+// account health warnings and support and replies show here never by email
 const REPLY_PROMISE = "A real person replies in under 24 hours";
 
 class TrustService {
@@ -15,7 +14,7 @@ class TrustService {
         return REPLY_PROMISE;
     }
 
-    // FR-07: "All good", or the open warning with its reason and fix-by date
+    // all good or the open warning with its reason and date
     async overview(user, now = new Date()) {
         const [warnings, tickets] = await Promise.all([
             this.#warningRepository.findForUser(user.getUserId()),
@@ -31,7 +30,7 @@ class TrustService {
         };
     }
 
-    // FR-06: the ticket goes to the shared support inbox (FR-37)
+    // the ticket goes to the support inbox
     async contactSupport(user, body, now = new Date()) {
         const ticket = user.contactSupport(body.topic, body.message, now);
         return this.#ticketRepository.create(ticket);

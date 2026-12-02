@@ -41,8 +41,7 @@ import logout from '../assets/icons/logout.svg'
 import clockRow from '../assets/icons/clock-row.svg'
 import './Icon.css'
 
-// Figma line icons. Each SVG keeps its own size; x and y place it inside the icon box
-// exactly where the Figma frame puts it.
+// each svg keeps its own size and x and y place it inside the icon box
 const ICONS = {
   'swipe-on': { src: swipeOn, box: 24, x: 2, y: 2 },
   'swipe-off': { src: swipeOff, box: 24, x: 2, y: 2 },
@@ -61,7 +60,7 @@ const ICONS = {
   back: { src: back, box: 18, x: 5.75, y: 3.5 },
   image: { src: image, box: 16, x: 1, y: 1.667 },
   bell: { src: bell, box: 18, x: 1.25, y: 0.5 },
-  // H4 and H5
+  // matches and interview icons
   'matches-on': { src: matchesOn, box: 24, x: 3, y: 4 },
   calendar: { src: calendar, box: 18, x: 2, y: 1.25 },
   'calendar-small': { src: calendarSmall, box: 16, x: 1.667, y: 1 },
@@ -76,11 +75,11 @@ const ICONS = {
   'bell-small': { src: bellSmall, box: 16, x: 1, y: 0.333 },
   'clock-amber': { src: clockAmber, box: 16, x: 1, y: 1 },
   'chat-small': { src: chatSmall, box: 16, x: 1.667, y: 2.333 },
-  // H6, H7 and the H2 Ask bar
+  // cv and ask icons
   'cv-on': { src: cvOn, box: 24, x: 5, y: 2 },
   bulb: { src: bulb, box: 18, x: 3.47, y: 1.25 },
   chat: { src: chat, box: 20, x: 2.333, y: 3.167 },
-  // H8 Profile + Trust centre
+  // profile and trust centre icons
   'profile-on': { src: profileOn, box: 24, x: 3, y: 3 },
   'check-18': { src: check18, box: 18, x: 2.75, y: 4.625 },
   'chat-row': { src: chatRow, box: 18, x: 2, y: 2.75 },

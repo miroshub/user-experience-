@@ -11,9 +11,7 @@ const SupportTicketModel = require("../models/SupportTicketModel");
 const WarningModel = require("../models/WarningModel");
 const FlagModel = require("../models/FlagModel");
 
-// FR-05 "Your data": the one class that knows every place a user's data lives.
-// Other repositories each own one collection; this one only reads for the download
-// and deletes for "Delete my account", so that list is kept in one place (SRP).
+// the one class that knows everywhere a user data lives for the download and account delete
 class AccountDataRepository {
     #database;
 
@@ -29,7 +27,7 @@ class AccountDataRepository {
         return (await JobModel.find({ company: userId }, { _id: 1 }).lean()).map(j => j._id);
     }
 
-    // Plain objects for the JSON download. Messages: only the ones this user wrote.
+    // plain objects for the download and only messages this user wrote
     async collect(userId) {
         const jobIds = await this.#jobIds(userId);
         const matches = await MatchModel.find({ $or: [{ seeker: userId }, { company: userId }] }).lean();
@@ -54,7 +52,7 @@ class AccountDataRepository {
         };
     }
 
-    // The numbers on the "Your data" page
+    // the numbers on the your data page
     async counts(userId) {
         const jobIds = await this.#jobIds(userId);
         const [cv, aiTurns, swipes, matches, messages, jobs, reviewsWritten, tickets, warnings, files] = await Promise.all([
@@ -72,9 +70,7 @@ class AccountDataRepository {
         return { cv, aiTurns, swipes, matches, messages, jobs, reviewsWritten, tickets, warnings, files };
     }
 
-    // FR-05 delete: the user's own records and files. Shared things (matches, messages,
-    // reviews about them) stay, and show "Deleted user". Their jobs are closed, not deleted,
-    // because other people's matches point at them.
+    // deletes the user own records and files while shared things stay and jobs are closed
     async deleteOwnData(userId) {
         const jobIds = await this.#jobIds(userId);
         const files = await this.#bucket().find({ "metadata.ownerId": String(userId) }).toArray();

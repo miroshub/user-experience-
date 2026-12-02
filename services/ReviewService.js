@@ -4,8 +4,7 @@ const AppError = require("../errors/AppError");
 const DAY_MS = 24 * 60 * 60 * 1000;
 const FLAG_WINDOW_DAYS = 30;
 
-// FR-38 to FR-42 and NFR-08 (integrity): who may review, the blind reveal, replies,
-// disputes, ratings on cards, and the daily review flag check.
+// who can review the blind reveal replies disputes ratings and the daily flag check
 class ReviewService {
     #reviewRepository;
     #interviewRepository;
@@ -25,7 +24,7 @@ class ReviewService {
         this.#notifier = notifier;
     }
 
-    // The review box under a match: can I review, my review, and theirs once it is revealed
+    // can i review plus my review and theirs once revealed
     async forMatch(user, matchId, now = new Date()) {
         const match = await this.#matchGuard.load(user, matchId);
         const me = user.getUserId();
@@ -35,13 +34,13 @@ class ReviewService {
         return {
             canReview: !mine && await this.#isReviewable(match, now),
             mine,
-            // NFR-08: their review stays blind while it is hidden
+            // their review stays hidden until it is revealed
             theirs: theirs && theirs.getStatus() !== "hidden" && theirs.getStatus() !== "removed" ? theirs : null,
             theyReviewed: theirs !== null
         };
     }
 
-    // FR-38 + NFR-08: a member of the match, after an interview with a result or a closed match, once
+    // only a member after an interview result or a closed match and only once
     async submit(user, matchId, body, now = new Date()) {
         const match = await this.#matchGuard.load(user, matchId);
         if (!await this.#isReviewable(match, now)) {
@@ -60,7 +59,7 @@ class ReviewService {
         review.submit();
         const saved = await this.#reviewRepository.create(review);
 
-        // Both sides have posted: show both at once (blind until both post)
+        // both sides posted so show both at once
         const other = (await this.#reviewRepository.findForMatch(match.getMatchId()))
             .find(r => r.getReviewerId() === saved.getRevieweeId());
         if (other) {
@@ -76,21 +75,21 @@ class ReviewService {
         return saved;
     }
 
-    // FR-40
+    // reply to a review
     async reply(user, reviewId, text) {
         const review = await this.#loadAbout(user, reviewId);
         review.addReply(user.getUserId(), text);
         return this.#reviewRepository.save(review);
     }
 
-    // FR-41
+    // dispute a review
     async dispute(user, reviewId) {
         const review = await this.#loadAbout(user, reviewId);
         review.dispute(user.getUserId());
         return this.#reviewRepository.save(review);
     }
 
-    // FR-39: a profile's reviews, with the people who wrote them
+    // a profile reviews with who wrote them
     async aboutUser(userId) {
         const user = await this.#userRepository.findById(userId);
         if (!user || user.getRole() === "admin") throw new AppError("User not found", 404);
@@ -100,12 +99,12 @@ class ReviewService {
         return { user, reviews, reviewers, rating: ratings.get(userId) || null };
     }
 
-    // FR-39: for the swipe cards. A Map of user id → { average, count }.
+    // average and count per user for the swipe cards
     ratingsFor(userIds) {
         return this.#reviewRepository.ratingsFor(userIds);
     }
 
-    // Daily job: hidden for 14 days → visible. Returns how many were revealed.
+    // the daily job shows reviews hidden for 14 days
     async revealExpired(now = new Date()) {
         const cutoff = new Date(now.getTime() - Review.REVEAL_DAYS * DAY_MS);
         const due = await this.#reviewRepository.findHiddenBefore(cutoff);
@@ -116,7 +115,7 @@ class ReviewService {
         return due.length;
     }
 
-    // Daily job, FR-42: flag accounts with bad reviews. No warning is sent automatically.
+    // the daily job flags accounts with bad reviews without sending a warning
     async checkFlags(now = new Date()) {
         const since = new Date(now.getTime() - FLAG_WINDOW_DAYS * DAY_MS);
         const userIds = await this.#reviewRepository.findRecentReviewees(since);
@@ -133,7 +132,7 @@ class ReviewService {
         return raised;
     }
 
-    // Only the reviewed person acts on a review; anyone else gets "not found"
+    // only the reviewed person can act on a review
     async #loadAbout(user, reviewId) {
         const review = await this.#reviewRepository.findById(reviewId);
         if (!review || review.getRevieweeId() !== user.getUserId()) throw new AppError("Review not found", 404);

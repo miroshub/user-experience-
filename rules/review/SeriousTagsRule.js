@@ -2,7 +2,7 @@ const FlagRule = require("../../interfaces/FlagRule");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// FR-42: 3 or more reviews with a serious tag (Ghosted, No-show, Fake) in the last 30 days
+// 3 or more serious reviews in the last 30 days
 class SeriousTagsRule extends FlagRule {
     #minReviews;
     #days;
@@ -17,7 +17,7 @@ class SeriousTagsRule extends FlagRule {
         return `${this.#minReviews}+ serious-tag reviews in ${this.#days} days`;
     }
 
-    // data.reviews: the reviews that count (not disputed, not removed)
+    // the reviews that still count
     isHit(user, data) {
         const since = data.now.getTime() - this.#days * DAY_MS;
         const serious = data.reviews.filter(r => r.isSerious() && r.getCreatedAt().getTime() >= since);

@@ -11,8 +11,7 @@ function requireText(value, label) {
     return value.trim();
 }
 
-// companyName, industry and location come from the class diagram.
-// size, about and logoId are the extra company-profile fields from FR-11.
+// the extra company profile fields are size about and logo
 class Company extends User {
     #companyName;
     #industry;
@@ -56,7 +55,7 @@ class Company extends User {
     getLogoId() { return this.#logoId; }
     setLogoId(value) { this.#logoId = value; }
 
-    // FR-05: part of anonymise() in User
+    // part of anonymise in user
     clearProfile() {
         this.#companyName = "";
         this.#industry = "";
@@ -81,7 +80,7 @@ class Company extends User {
         return [...super.getEditableFields(), "companyName", "industry", "location", "size", "about"];
     }
 
-    // FR-30: the pure part of posting a job. JobService saves it.
+    // posting a job and the service saves it
     postJob(data) {
         const job = new Job({
             companyId: this.getUserId(),
@@ -98,7 +97,7 @@ class Company extends User {
         return job;
     }
 
-    // Class diagram: swipeOnSeeker(seeker, choice). The job is needed too: a company swipes per job.
+    // a company swipes per job so the job is needed too
     swipeOnSeeker(seeker, choice, job) {
         if (!job.belongsTo(this.getUserId())) throw new AppError("Job not found", 404);
         if (!job.isLive()) throw new AppError("This job is not live", 409);
@@ -111,8 +110,7 @@ class Company extends User {
         });
     }
 
-    // Class diagram: bookInterview(match, time). The pure part of FR-23: InterviewService saves it.
-    // details: { type: "video" | "in person", note }
+    // booking an interview and the service saves it
     bookInterview(match, time, details = {}, now = new Date()) {
         this.#requireOwnOpenMatch(match);
         const interview = new Interview({
@@ -125,7 +123,7 @@ class Company extends User {
         return interview;
     }
 
-    // FR-26: a short timed test, stored as an Interview of type "test"
+    // a short timed test stored as an interview of type test
     sendTest(match, data = {}) {
         this.#requireOwnOpenMatch(match);
         const test = new Interview({

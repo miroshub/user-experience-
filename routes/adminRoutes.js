@@ -1,8 +1,7 @@
 const express = require("express");
 const { requireRole } = require("../middleware/auth");
 
-// FR-33: only admin accounts get past requireRole("admin"); AdminService then checks
-// that the admin's role (moderator or support) has the tab for each action.
+// only admins get in and the service checks each admin role tab
 function createAdminRoutes(adminController, auth) {
     const router = express.Router();
     const admin = [auth, requireRole("admin")];

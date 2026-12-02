@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Button } from './Button'
 import { TextField } from './TextField'
 
-// FR-15 filters. The parent gets { role, city, workMode, minSalary } with empty ones left out.
+// the job filters with empty ones left out
 export function FilterPanel({ filters, onApply, onClose }) {
   const [draft, setDraft] = useState({
     role: filters.role || '',

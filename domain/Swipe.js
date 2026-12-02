@@ -1,4 +1,4 @@
-// One "Skip" or "Interested", from a seeker on a job or from a company on a seeker for one of its jobs
+// one skip or interested from a seeker on a job or a company on a seeker
 class Swipe {
     #swipeId;
     #seekerId;
@@ -39,7 +39,7 @@ class Swipe {
     getSwipedAt() { return this.#swipedAt; }
     setSwipedAt(value) { this.#swipedAt = value; }
 
-    // FR-17: a match needs a yes from both sides, on the same seeker and the same job
+    // a match needs a yes from both sides on the same seeker and job
     checkForMatch(otherSwipe) {
         if (!otherSwipe) return false;
         return this.#isInterested

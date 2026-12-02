@@ -6,8 +6,7 @@ const MEETING_TYPES = ["video", "in person"];
 const MAX_QUESTIONS = 10;
 const LATE_GRACE_MS = 30 * 1000;
 
-// Meetings: invited → confirmed, or invited → new time asked → (company answers) → invited / confirmed.
-// Tests (FR-26): sent → started → done.
+// meetings go from invited to confirmed or through a new time request and tests go from sent to started to done
 class Interview {
     #interviewId;
     #matchId;
@@ -20,7 +19,7 @@ class Interview {
     #score;
     #timeLimit;
     #reminded;
-    // not in the class diagram, needed by FR-24 and FR-26
+    // needed for new times and tests
     #status;
     #note;
     #requestedTime;
@@ -75,7 +74,7 @@ class Interview {
         return this.#type === "test";
     }
 
-    // Booking rules (FR-23): a real meeting type, a time in the future, a short note
+    // a real meeting type a future time and a short note
     validateMeeting(now = new Date()) {
         if (!MEETING_TYPES.includes(this.#type)) throw new AppError("Pick Video call or In person", 400);
         requireFutureTime(this.#dateTime, now);
@@ -85,14 +84,14 @@ class Interview {
         this.#note = this.#note.trim();
     }
 
-    // FR-24: the seeker accepts the invite
+    // the seeker accepts the invite
     confirm() {
         this.#requireMeeting();
         if (this.#status !== "invited") throw new AppError("This invite has already been answered", 409);
         this.#status = "confirmed";
     }
 
-    // FR-24: "Another time" sends a new time request to the company
+    // another time sends a new time request to the company
     askNewTime(time, now = new Date()) {
         this.#requireMeeting();
         if (this.#status === "new time asked") throw new AppError("You already asked for another time", 409);
@@ -101,8 +100,7 @@ class Interview {
         this.#status = "new time asked";
     }
 
-    // Class diagram: reschedule(newTime). Activity 2: if the company takes the time the
-    // seeker asked for, it is confirmed; any other time goes back to the seeker as a new invite.
+    // if the company picks the time the seeker asked for it is confirmed and any other time goes back as a new invite
     reschedule(newTime, now = new Date()) {
         this.#requireMeeting();
         requireFutureTime(newTime, now);
@@ -114,7 +112,7 @@ class Interview {
         this.#reminded = false;
     }
 
-    // FR-23: reminder 1 hour before. Only for confirmed meetings, and only once.
+    // one reminder an hour before a confirmed meeting
     isDueForReminder(now = new Date()) {
         if (this.isTest() || this.#status !== "confirmed" || this.#reminded) return false;
         const left = this.#dateTime.getTime() - now.getTime();
@@ -125,7 +123,7 @@ class Interview {
         this.#reminded = true;
     }
 
-    // FR-26: up to 10 multiple-choice questions and a time limit in minutes
+    // up to ten multiple choice questions and a time limit in minutes
     validateTest() {
         if (typeof this.#title !== "string" || this.#title.trim() === "") throw new AppError("Give the test a title", 400);
         if (!Number.isInteger(this.#timeLimit) || this.#timeLimit < 1 || this.#timeLimit > 60) {
@@ -138,7 +136,7 @@ class Interview {
         this.#title = this.#title.trim();
     }
 
-    // The timer starts on the server, so a page refresh does not reset it
+    // the timer starts on the server so a refresh does not reset it
     startTest(now = new Date()) {
         this.#requireTest();
         if (this.#status === "done") throw new AppError("You already finished this test", 409);
@@ -154,7 +152,7 @@ class Interview {
         return Math.max(0, Math.round((end - now.getTime()) / 1000));
     }
 
-    // answers: one option index (or null) per question. Late answers still count, but the result says so.
+    // one option index or null per question and late answers count but are marked late
     submitTest(answers, now = new Date()) {
         this.#requireTest();
         if (this.#status !== "started") throw new AppError("Start the test first", 409);
@@ -170,8 +168,7 @@ class Interview {
         this.#status = "done";
     }
 
-    // FR-38: a review can be left once an interview has a result. A test has one when it is done;
-    // a meeting has no score, so a confirmed meeting counts once its time has passed.
+    // a review is allowed once an interview has a result like a finished test or a meeting whose time has passed
     hasHappened(now = new Date()) {
         if (this.isTest()) return this.#result !== null;
         return this.#status === "confirmed" && this.#dateTime !== null && this.#dateTime.getTime() <= now.getTime();

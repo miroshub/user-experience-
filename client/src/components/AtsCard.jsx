@@ -2,8 +2,7 @@ import { fixButtonText, potentialText, scoreHeadline } from '../services/cvText'
 import { AtsRing } from './AtsRing'
 import { Button } from './Button'
 
-// H6 top-left card: the score, what it means, and up to 5 fixes with their points (FR-09).
-// Each fix has one button: some fix it straight away, the others open the right section.
+// the ats score with up to five fixes and each fix has one button
 export function AtsCard({ ats, busy, onFix }) {
   return (
     <section className="cv-card ats-card" aria-labelledby="ats-title">

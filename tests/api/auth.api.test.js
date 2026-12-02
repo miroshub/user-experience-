@@ -1,7 +1,7 @@
 const request = require("supertest");
 const { startTestApp } = require("../helpers/testApp");
 
-// A tiny valid PNG (1x1 pixel), so uploads can be tested without files on disk
+// a tiny valid png so uploads can be tested without files
 const PNG = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
     "base64"
@@ -109,7 +109,7 @@ describe("accounts API", () => {
             .attach("logo", PNG, { filename: "logo.png", contentType: "image/png" });
         expect(seekerLogo.status).toBe(403);
 
-        // the seeker uploads an ID; the company must not be able to read it
+        // the seeker uploads an id and the company must not read it
         await request(app).post("/api/users/me/verify").set("Authorization", `Bearer ${seekerToken}`)
             .attach("idDocument", PNG, { filename: "id.png", contentType: "image/png" });
         const { UserModel } = require("../../models/UserModel");
@@ -118,6 +118,12 @@ describe("accounts API", () => {
         expect(peek.status).toBe(404);
         const own = await request(app).get(`/api/files/${stored.idDocumentId}`).set("Authorization", `Bearer ${seekerToken}`);
         expect(own.status).toBe(200);
+
+        // an img tag sends no token so the public logo loads but the private id never does
+        expect((await request(app).get(`/api/files/${logo.body.data.logoId}`)).status).toBe(200);
+        expect((await request(app).get(`/api/files/${stored.idDocumentId}`)).status).toBe(404);
+        // a broken token is still refused
+        expect((await request(app).get(`/api/files/${logo.body.data.logoId}`).set("Authorization", "Bearer nonsense")).status).toBe(401);
     });
 
     it("blocks a suspended account at once, even with a valid token", async () => {

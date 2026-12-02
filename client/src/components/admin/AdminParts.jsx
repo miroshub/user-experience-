@@ -6,7 +6,7 @@ import { Icon } from '../Icon'
 
 const ROLE_TEXT = { seeker: 'Job seeker', company: 'Company' }
 
-// "Salma Ali · Job seeker · salma@x.co", the same in every table
+// name role and email the same in every table
 export function UserCell({ user }) {
   if (!user) return <span className="admin-user__sub">Deleted account</span>
   return (
@@ -28,7 +28,7 @@ export function UserCell({ user }) {
   )
 }
 
-// Loading, error and "done" lines above each table
+// loading error and done lines above each table
 export function TabStatus({ items, error, notice, empty }) {
   return (
     <>
@@ -46,7 +46,7 @@ export function TabStatus({ items, error, notice, empty }) {
   )
 }
 
-// FR-35 / FR-43: the reason is required; the 7 days are added by the server
+// the reason is needed and the server adds the seven days
 export function WarningDialog({ user, review, onCancel, onSubmit }) {
   const [reason, setReason] = useState('')
   const [error, setError] = useState('')

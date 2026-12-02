@@ -1,6 +1,6 @@
 @import './Dialog.css';
 
-/* Reviews in the H4 "About this match" column (same type sizes as the column) */
+/* reviews in the about this match column */
 .review-box {
   display: flex;
   flex-direction: column;

@@ -3,14 +3,14 @@ import { Chip } from './Chip'
 import { Icon } from './Icon'
 import { RatingTag } from './Stars'
 
-// H2 top card (FR-12): company, "% fit", title, pay, place, "why it fits you" chips, description
-export function JobCard({ card }) {
+// the top job card that follows the pointer when dragged
+export function JobCard({ card, dragProps = {} }) {
   const company = card.company
   const companyName = company?.name || 'Company'
   const hasReasons = card.whyItFits?.length > 0 || card.missingSkills?.length > 0
 
   return (
-    <article className="swipe-card job-card" aria-label={`${card.title} at ${companyName}`}>
+    <article className="swipe-card job-card" aria-label={`${card.title} at ${companyName}`} {...dragProps}>
       <div className="job-card__head">
         {company?.logoUrl ? (
           <img className="job-card__logo" src={company.logoUrl} alt="" />

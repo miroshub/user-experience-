@@ -4,9 +4,9 @@ const AppError = require("../errors/AppError");
 
 const SCAN_LIMIT = 200;   // newest live jobs checked against the filters
 const MAX_CARDS = 20;     // job rows sent to the page
-const MIN_TIP_COUNT = 2;  // "Heads up" only when at least 2 jobs ask for the same missing skill
+const MIN_TIP_COUNT = 2;  // only warn when at least 2 jobs ask for the same missing skill
 
-// H7 "Ask wuzzufny": FR-19 (words to filters), FR-20 (follow-ups), FR-21 (CV tip for these jobs)
+// the ask helper turns words into filters handles follow ups and gives a cv tip
 class AssistantService {
     #aiChatRepository;
     #jobRepository;
@@ -20,7 +20,7 @@ class AssistantService {
         this.#userRepository = userRepository;
     }
 
-    // Opening the page: the chat so far and the jobs for the current filters
+    // opening the page gives the chat so far and the jobs for the filters
     async open(seeker) {
         const chat = await this.#aiChatRepository.findOrStart(seeker.getUserId());
         return { chat, results: await this.#search(seeker, chat.getSuggestedFilters()) };
@@ -33,7 +33,7 @@ class AssistantService {
         return { chat: saved, results: await this.#search(seeker, saved.getSuggestedFilters()) };
     }
 
-    // The x on a chip: new filters straight from the page, no model call
+    // removing a chip sets new filters without calling the model
     async setFilters(seeker, filters) {
         const chat = await this.#aiChatRepository.findOrStart(seeker.getUserId());
         chat.replaceFilters(filters);
@@ -41,7 +41,7 @@ class AssistantService {
         return { chat: saved, results: await this.#search(seeker, saved.getSuggestedFilters()) };
     }
 
-    // Live jobs the seeker has not swiped yet that pass every filter, best fit first
+    // live jobs not swiped yet that pass every filter best fit first
     async #search(seeker, filters) {
         if (seeker.getRole() !== "seeker") throw new AppError("Only job seekers use the assistant", 403);
         const excludeIds = await this.#swipeRepository.findJobIdsSwipedBySeeker(seeker.getUserId());

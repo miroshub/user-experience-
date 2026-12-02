@@ -11,7 +11,7 @@ const PNG = Buffer.from(
 const DAY = 24 * 60 * 60 * 1000;
 const PASSWORD = "longenough";
 
-// Phase 5: reviews (FR-38 to FR-43, NFR-08), Trust centre (FR-05 to FR-07), admin (FR-33 to FR-37)
+// reviews trust centre and admin
 describe("trust, reviews and admin API", () => {
     let app;
     let container;
@@ -192,7 +192,7 @@ describe("trust, reviews and admin API", () => {
                 match: matchId, reviewer: `6560000000000000000000a${n}`, reviewee: ids.omar,
                 stars: 3, tags: ["No-show"], status: "visible"
             }));
-            // three reviews from other matches, written straight into the database
+            // three reviews from other matches written straight into the database
             await ReviewModel.insertMany(docs);
 
             expect(await container.reviewService.checkFlags(new Date())).toBe(1);
@@ -320,12 +320,12 @@ describe("trust, reviews and admin API", () => {
             const openMatch = await matchBetween("newbie", "nile", job.body.data.id);
             expect((await request(app).delete("/api/me").set(as("newbie")).send({ password: PASSWORD })).status).toBe(204);
 
-            // logged out everywhere, and the login no longer works
+            // logged out everywhere and the login no longer works
             expect((await request(app).get("/api/trust").set(as("newbie"))).status).toBe(401);
             const login = await request(app).post("/api/auth/login").send({ login: "new@x.co", password: PASSWORD });
             expect(login.status).toBe(401);
 
-            // the company still has the match, closed with a reason, and sees "Deleted user"
+            // the company still has the match closed with a reason and sees deleted user
             const match = await request(app).get(`/api/matches/${openMatch}`).set(as("nile"));
             expect(match.body.data.status).toBe("closed");
             expect(match.body.data.closeReason).toBe("Account deleted");

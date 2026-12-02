@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const messageSchema = new mongoose.Schema({
     match: { type: mongoose.Schema.Types.ObjectId, ref: "Match", required: true },
-    // a user id as text, or "system" for the in-app cards
+    // a user id or system for the app cards
     sender: { type: String, required: true },
     text: { type: String, default: "" },
     kind: {
@@ -14,7 +14,7 @@ const messageSchema = new mongoose.Schema({
     sentAt: { type: Date, default: Date.now }
 });
 
-// A chat is always read in time order, one match at a time
+// a chat is always read in time order one match at a time
 messageSchema.index({ match: 1, sentAt: 1 });
 
 module.exports = mongoose.model("Message", messageSchema);

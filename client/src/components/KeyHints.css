@@ -23,7 +23,7 @@
   white-space: nowrap;
 }
 
-/* Phones have no arrow keys */
+/* phones have no arrow keys */
 @media (max-width: 767px) {
   .key-hints {
     display: none;

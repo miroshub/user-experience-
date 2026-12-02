@@ -6,8 +6,7 @@ const REVEAL_DAYS = 14;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_TEXT = 300;
 
-// FR-38 to FR-43. Status: hidden → visible → disputed → visible (kept) or removed.
-// "Hidden" is the blind part of NFR-08: nobody sees it until both sides post or 14 days pass.
+// reviews stay hidden until both sides post or 14 days pass and then they can be disputed kept or removed
 class Review {
     #reviewId;
     #matchId;
@@ -53,7 +52,7 @@ class Review {
     getStatus() { return this.#status; }
     setStatus(value) { this.#status = value; }
 
-    // FR-38: checks the form. The review starts hidden.
+    // checks the form and the review starts hidden
     submit() {
         if (!Number.isInteger(this.#stars) || this.#stars < 1 || this.#stars > 5) {
             throw new AppError("Pick 1 to 5 stars", 400);
@@ -71,7 +70,7 @@ class Review {
         return this.#status === "visible";
     }
 
-    // Both sides have posted, or 14 days have passed (the daily job)
+    // both sides posted or 14 days passed
     reveal() {
         if (this.#status === "hidden") this.#status = "visible";
     }
@@ -80,7 +79,7 @@ class Review {
         return this.#status === "hidden" && now.getTime() - this.#createdAt.getTime() >= REVEAL_DAYS * DAY_MS;
     }
 
-    // FR-40: the reviewed person can post one public reply
+    // the reviewed person can post one public reply
     addReply(userId, text) {
         if (String(userId) !== this.#revieweeId) throw new AppError("Only the reviewed person can reply", 403);
         if (!this.isVisible() && this.#status !== "disputed") throw new AppError("You can reply once the review is visible", 409);
@@ -90,7 +89,7 @@ class Review {
         this.#reply = text.trim();
     }
 
-    // FR-41: the reviewed person sends it to the moderators
+    // the reviewed person sends it to the moderators
     dispute(userId) {
         if (String(userId) !== this.#revieweeId) throw new AppError("Only the reviewed person can dispute a review", 403);
         if (this.#status === "disputed") throw new AppError("This review is already with the moderators", 409);
@@ -98,7 +97,7 @@ class Review {
         this.#status = "disputed";
     }
 
-    // FR-43: the moderator keeps or removes a disputed review
+    // the moderator keeps or removes a disputed review
     moderate(decision) {
         if (this.#status !== "disputed") throw new AppError("Only disputed reviews can be moderated", 409);
         if (decision === "keep") this.#status = "visible";
@@ -106,12 +105,12 @@ class Review {
         else throw new AppError("Decision must be keep or remove", 400);
     }
 
-    // Ghosted, No-show or Fake (FR-42)
+    // ghosted no show or fake
     isSerious() {
         return this.#tags.some(tag => SERIOUS_TAGS.includes(tag));
     }
 
-    // FR-41: disputed reviews wait for the moderator, removed ones are gone
+    // disputed reviews wait for the moderator and removed ones are gone
     countsTowardFlags() {
         return this.#status === "hidden" || this.#status === "visible";
     }

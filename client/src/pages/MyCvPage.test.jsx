@@ -15,7 +15,7 @@ vi.mock('../services/SwipeApi', () => ({
   swipeApi: { matches: vi.fn().mockResolvedValue([]) },
 }))
 
-// The Figma H6 example
+// the example cv from the design
 function salma(changes = {}) {
   return {
     cv: {
@@ -75,7 +75,7 @@ describe('H6 My CV', () => {
     expect(screen.getByText('+8')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Shorten' })).toBeInTheDocument()
 
-    // problems in the preview are named in words, not only tinted
+    // problems in the preview are named in words
     expect(screen.getByText('Dates missing')).toBeInTheDocument()
     expect(screen.getByText('Too long')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add React to your skills' })).toBeInTheDocument()

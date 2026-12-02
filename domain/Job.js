@@ -15,7 +15,7 @@ function cleanSkills(value) {
     return clean;
 }
 
-// From the class diagram. city and description are extra fields the job card needs (FR-12).
+// city and description are extra fields the job card needs
 class Job {
     #jobId;
     #companyId;
@@ -103,7 +103,7 @@ class Job {
 
     belongsTo(companyId) { return this.#companyId === companyId; }
 
-    // Checks the whole job, after creating or editing it
+    // checks the whole job after it is made or edited
     validate() {
         this.setTitle(this.#title);
         this.setSalaryMin(this.#salaryMin);
@@ -115,7 +115,7 @@ class Job {
         if (this.#skills.length === 0) throw new AppError("Add at least one skill", 400);
     }
 
-    // FR-31: any field of a live (or paused) job can change
+    // any field of a live or paused job can change
     edit(changes) {
         if (this.#status === "closed") throw new AppError("A closed job cannot be edited", 409);
         for (const key of Object.keys(changes)) {
@@ -131,7 +131,7 @@ class Job {
         this.validate();
     }
 
-    // FR-32: paused or closed jobs leave the swipe page; existing matches stay
+    // paused or closed jobs leave the swipe page and matches stay
     pause() {
         if (this.#status !== "live") throw new AppError("Only a live job can be paused", 409);
         this.#status = "paused";

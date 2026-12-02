@@ -1,7 +1,7 @@
 const express = require("express");
 const { requireRole } = require("../middleware/auth");
 
-// H8 Trust centre and reviews (FR-05 to FR-07, FR-38 to FR-41)
+// trust centre and review routes
 function createTrustRoutes(trustController, reviewController, auth) {
     const router = express.Router();
     const member = [auth, requireRole("seeker", "company")];

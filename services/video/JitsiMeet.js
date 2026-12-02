@@ -1,8 +1,7 @@
 const crypto = require("crypto");
 const VideoCallProvider = require("../../interfaces/VideoCallProvider");
 
-// FR-25: one Jitsi Meet room per match. Jitsi needs no account or key: any room name works.
-// The name is a keyed hash of the match id, so people cannot guess another match's room.
+// one jitsi room per match named with a keyed hash so nobody can guess another room
 class JitsiMeet extends VideoCallProvider {
     #secret;
 

@@ -10,7 +10,7 @@ import { cvSubtitle } from '../services/cvText'
 import { swipeApi } from '../services/SwipeApi'
 import './MyCvPage.css'
 
-// "about" in a fix means the summary section of the form
+// about in a fix means the summary section
 function sectionOf(action) {
   return action.section === 'about' ? 'summary' : action.section
 }
@@ -21,13 +21,13 @@ function openBlob(blob, pending) {
   else window.open(url, '_blank', 'noopener')
 }
 
-// H6 My CV + ATS check (FR-08 to FR-10)
+// my cv and the ats check
 export function MyCvPage() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
-  const [editing, setEditing] = useState(null) // { section, index }
+  const [editing, setEditing] = useState(null) // the open section and its index
   const [newMatches, setNewMatches] = useState(0)
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export function MyCvPage() {
       .catch(() => setNewMatches(0))
   }, [])
 
-  // Every change answers with the new CV and score, so the page just swaps them in
+  // every change returns the new cv and score so the page swaps them in
   async function run(task, doneText) {
     setBusy(true)
     setNotice('')
@@ -62,14 +62,14 @@ export function MyCvPage() {
   }
 
   async function saveSection(changes) {
-    // errors stay in the dialog, so the typing is not lost
+    // errors stay in the dialog so typing is not lost
     const next = await cvApi.save(changes)
     setData(next)
     setEditing(null)
     setNotice('Saved.')
   }
 
-  // FR-10. The window opens first, so the browser does not block it as a pop-up.
+  // open the window first so the browser does not block it
   async function previewPdf() {
     const pending = window.open('', '_blank')
     try {

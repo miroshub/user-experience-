@@ -6,6 +6,7 @@ import { Chip } from '../components/Chip'
 import { EditProfileDialog } from '../components/EditProfileDialog'
 import { Icon } from '../components/Icon'
 import { SupportDialog } from '../components/SupportDialog'
+import { VerifyDialog } from '../components/VerifyDialog'
 import { useAuth } from '../context/AuthContext'
 import { assistantApi } from '../services/AssistantApi'
 import { displayName, initials, shortMoney } from '../services/format'
@@ -21,7 +22,7 @@ const NOTIFICATIONS = [
 ]
 const PREFS_KEY = 'wuzzufny.notifications'
 
-// Notification switches only change what this browser shows, so they live in the browser
+// notification switches only change this browser so they are saved in the browser
 function loadPrefs() {
   const defaults = Object.fromEntries(NOTIFICATIONS.map((n) => [n.key, n.on]))
   try {
@@ -35,7 +36,7 @@ function savePrefs(prefs) {
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
   } catch {
-    // private browsing: the switch still works until the page is closed
+    // in private browsing the switch still works until the page closes
   }
 }
 
@@ -63,7 +64,7 @@ function warningSummary(warnings) {
 
 const STATUS_TEXT = { open: 'Open', expired: 'Past the fix-by date', fixed: 'Fixed' }
 
-// One row of the Trust centre list. A row with an action is a button or a link, with a chevron.
+// one trust centre row and rows with an action are buttons or links
 function TrustRow({ icon, title, text, onClick, to, expanded }) {
   const body = (
     <>
@@ -94,7 +95,7 @@ function TrustRow({ icon, title, text, onClick, to, expanded }) {
   return <div className="trust-row">{body}</div>
 }
 
-// FR-07: "all good", or the open warning with its reason and fix-by date
+// all good or the open warning with its reason and date
 function HealthBanner({ health, warning }) {
   if (health === 'good') {
     return (
@@ -129,13 +130,13 @@ function HealthBanner({ health, warning }) {
   )
 }
 
-// H8 Profile + Trust centre (Figma 8:740): FR-04, FR-06, FR-07, and the way in to FR-05
+// profile and trust centre
 export function ProfilePage() {
   const { user, replaceUser, logOut } = useAuth()
   const [trust, setTrust] = useState(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [dialog, setDialog] = useState(null) // 'support' | 'edit'
+  const [dialog, setDialog] = useState(null) // which dialog is open
   const [showWarnings, setShowWarnings] = useState(false)
   const [lookingFor, setLookingFor] = useState(null)
   const [prefs, setPrefs] = useState(loadPrefs)
@@ -148,7 +149,7 @@ export function ProfilePage() {
       .matches()
       .then((matches) => setNewMatches(matches.filter((m) => m.status === 'matched').length))
       .catch(() => setNewMatches(0))
-    // What the seeker told Ask wuzzufny they want (H7 filters)
+    // what the seeker asked for on the ask page
     if (user.role === 'seeker') {
       assistantApi
         .open()
@@ -164,8 +165,12 @@ export function ProfilePage() {
     setNotice(`Sent. ${sent.replyPromise}.`)
   }
 
-  async function saveProfile(changes) {
-    replaceUser(await trustApi.updateProfile(changes))
+  // the logo uploads first then the text fields and either can be alone
+  async function saveProfile(changes, logo) {
+    let updated = user
+    if (logo) updated = await trustApi.uploadLogo(logo)
+    if (Object.keys(changes).length > 0) updated = await trustApi.updateProfile(changes)
+    replaceUser(updated)
     setDialog(null)
     setNotice('Profile saved')
   }
@@ -188,9 +193,13 @@ export function ProfilePage() {
     <AppLayout newMatches={newMatches}>
       <div className="profile-page">
         <header className="profile-head">
-          <span className="profile-head__avatar" aria-hidden="true">
-            {initials(name)}
-          </span>
+          {user.logoId ? (
+            <img className="profile-head__avatar profile-head__avatar--logo" src={`/api/files/${user.logoId}`} alt="" />
+          ) : (
+            <span className="profile-head__avatar" aria-hidden="true">
+              {initials(name)}
+            </span>
+          )}
           <div className="profile-head__text">
             <h1 className="profile-head__name">{name}</h1>
             {subtitleOf(user) && <p className="profile-head__sub">{subtitleOf(user)}</p>}
@@ -200,11 +209,16 @@ export function ProfilePage() {
                 {verified}
               </p>
             ) : (
-              <p className="profile-head__unverified">Not verified yet. You’ll be asked for your ID once, the first time you say Interested.</p>
+              <p className="profile-head__unverified">
+                Not verified yet. You’ll be asked for your ID once, the first time you say Interested.
+                <button type="button" className="profile-head__verify" onClick={() => setDialog('verify')}>
+                  Verify now
+                </button>
+              </p>
             )}
           </div>
           <Button variant="secondary" onClick={() => setDialog('edit')}>
-            Edit profile
+            {user.role === 'company' ? 'Edit company profile' : 'Edit profile'}
           </Button>
         </header>
 
@@ -292,6 +306,24 @@ export function ProfilePage() {
               </>
             )}
 
+            {user.role === 'company' && (
+              <>
+                <h2 className="overline">Your company</h2>
+                <div className="looking-card">
+                  <LookingRow label="Size" values={user.size ? [`${user.size} people`] : []} />
+                  <LookingRow label="City" values={user.location ? [user.location] : []} />
+                  <div className="looking-row looking-row--top">
+                    <span className="looking-row__label">About</span>
+                    {user.about ? (
+                      <p className="looking-row__about">{user.about}</p>
+                    ) : (
+                      <span className="looking-row__empty">Not set yet. Seekers like knowing what it’s like to work with you.</span>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+
             <h2 className="overline">Notifications</h2>
             <ul className="notify-card">
               {NOTIFICATIONS.map((n) => (
@@ -324,6 +356,15 @@ export function ProfilePage() {
 
       {dialog === 'support' && (
         <SupportDialog replyPromise={trust.replyPromise} onCancel={() => setDialog(null)} onSubmit={sendTicket} />
+      )}
+      {dialog === 'verify' && (
+        <VerifyDialog
+          onCancel={() => setDialog(null)}
+          onVerified={() => {
+            setDialog(null)
+            setNotice('Verified. You won’t be asked again.')
+          }}
+        />
       )}
       {dialog === 'edit' && <EditProfileDialog user={user} onCancel={() => setDialog(null)} onSubmit={saveProfile} />}
     </AppLayout>

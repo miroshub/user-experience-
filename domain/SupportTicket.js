@@ -3,8 +3,7 @@ const AppError = require("../errors/AppError");
 const HOUR_MS = 60 * 60 * 1000;
 const TOPICS = ["Account", "Verification", "A match or chat", "A review", "A warning", "Something else"];
 
-// FR-06 / FR-37: a user writes to support, a support admin replies and closes it.
-// The reply shows up in the user's Trust centre.
+// a user writes to support and a support admin replies and closes it
 class SupportTicket {
     #ticketId;
     #userId;
@@ -13,7 +12,7 @@ class SupportTicket {
     #message;
     #status;
     #createdAt;
-    // not in the ERD table: the reply itself and when it was sent
+    // the reply and when it was sent
     #reply;
     #repliedAt;
 
@@ -52,7 +51,7 @@ class SupportTicket {
         return this.#status === "open";
     }
 
-    // FR-37: one written reply from support. A second reply replaces the first.
+    // one written reply from support and a second one replaces the first
     answer(adminId, text, now = new Date()) {
         if (!this.isOpen()) throw new AppError("This ticket is closed", 409);
         if (typeof text !== "string" || text.trim() === "") throw new AppError("Please write a reply", 400);
@@ -68,7 +67,7 @@ class SupportTicket {
         this.#adminId = String(adminId);
     }
 
-    // The inbox is sorted by this (FR-37)
+    // the inbox is sorted by this
     hoursWaiting(now = new Date()) {
         return Math.floor((now.getTime() - this.#createdAt.getTime()) / HOUR_MS);
     }

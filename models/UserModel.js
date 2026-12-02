@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-// One "users" collection. The role field decides which extra fields a document has (discriminators).
+// one users collection and the role decides the extra fields
 const userSchema = new mongoose.Schema({
     fullName: { type: String, required: true, trim: true },
     email: { type: String, lowercase: true, trim: true },
@@ -9,13 +9,13 @@ const userSchema = new mongoose.Schema({
     isVerified: { type: Boolean, default: false },
     verifiedAt: { type: Date, default: null },
     accountState: { type: String, enum: ["active", "suspended", "deleted"], default: "active" },
-    // FR-36: who suspended the account, and when
+    // who suspended the account and when
     suspendedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
     suspendedAt: { type: Date, default: null },
     idDocumentId: { type: mongoose.Schema.Types.ObjectId, default: null }
 }, { discriminatorKey: "role", timestamps: true });
 
-// Unique only when the field exists, so email-only and phone-only accounts both work
+// unique only when the field exists so email only and phone only accounts both work
 userSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: "string" } } });
 userSchema.index({ phone: 1 }, { unique: true, partialFilterExpression: { phone: { $type: "string" } } });
 

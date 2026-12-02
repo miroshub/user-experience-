@@ -114,7 +114,8 @@ describe('H8 Profile + Trust centre', () => {
     await userEvent.clear(city)
     await userEvent.type(city, 'Giza')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
-    expect(trustApi.updateProfile).toHaveBeenCalledWith({ fullName: 'Salma Adel', headline: 'Frontend', city: 'Giza' })
+    // only what changed is sent
+    expect(trustApi.updateProfile).toHaveBeenCalledWith({ city: 'Giza' })
     await waitFor(() => expect(auth.replaceUser).toHaveBeenCalled())
   })
 

@@ -35,7 +35,7 @@
   flex: 1 0 0;
 }
 
-/* Closing is final, so it is grey and quieter than "Pause job" */
+/* closing is final so it is grey and quieter than pause */
 .edit-job__close {
   color: var(--text-secondary);
 }
@@ -87,7 +87,7 @@
   align-items: flex-start;
 }
 
-/* ---- Left: the form (Figma 600 wide) ---- */
+/* the form on the left */
 .edit-job__fields {
   display: flex;
   flex-direction: column;
@@ -108,7 +108,7 @@
   align-items: flex-start;
 }
 
-/* Figma H10 labels are grey, and inputs are 46 tall with the strong border */
+/* grey labels and tall inputs with a strong border */
 .field__label,
 .edit-job .text-field__label {
   color: var(--text-secondary);
@@ -149,7 +149,7 @@
   color: var(--text-secondary);
 }
 
-/* ---- Cover image ---- */
+/* cover image */
 .job-cover {
   position: relative;
   width: 100%;
@@ -179,7 +179,7 @@
   object-fit: cover;
 }
 
-/* Figma: the hills start 40px from the top, the moon sits at 470, 26 */
+/* where the hills and the moon sit */
 .job-cover__hills {
   top: 39.5px;
   left: 0;
@@ -222,7 +222,7 @@
   line-height: 18px;
 }
 
-/* ---- Right: the preview ---- */
+/* the preview on the right */
 .edit-job__preview {
   display: flex;
   flex: 1 0 0;

@@ -1,13 +1,12 @@
-// FR-19: checks one job against the AI helper's filters. Plain rules, no machine learning.
-// Jobs have no "level" field, so the level is read from the job title.
+// checks one job against the ai helper filters and the level is read from the title
 
-// Words that are in almost every title, so they say nothing about the role
+// words in almost every title that say nothing about the role
 const GENERIC_WORDS = ["developer", "engineer", "jobs", "job", "role", "dev", "and"];
 const SENIOR_WORDS = ["senior", "lead", "head", "manager"];
 const INTERN_WORDS = ["intern", "trainee"];
 const WORK_MODES = { remote: "remote", hybrid: "hybrid", onsite: "onsite", "on-site": "onsite", office: "onsite" };
 
-// A filter for a big city also finds jobs in its areas
+// a big city filter also finds jobs in its areas
 const AREAS = {
     cairo: ["maadi", "nasr city", "new cairo", "zamalek", "heliopolis", "downtown", "mokattam"],
     giza: ["dokki", "mohandessin", "sheikh zayed", "6th of october", "haram"]
@@ -28,7 +27,7 @@ class JobFilter {
         return this.#roleFits(job) && this.#levelFits(job) && this.#placeFits(job) && this.#payFits(job);
     }
 
-    // "Frontend (React)": the title says frontend, or the job asks for React
+    // the title says the role or the job asks for the skill
     #roleFits(job) {
         const { role, skills } = this.#filters;
         if (!role && skills.length === 0) return true;
@@ -50,10 +49,10 @@ class JobFilter {
         if (level === "Intern") return hasAny(title, INTERN_WORDS);
         if (level === "Senior") return hasAny(title, SENIOR_WORDS);
         if (level === "Mid") return !hasAny(title, SENIOR_WORDS) && !hasAny(title, INTERN_WORDS);
-        return !hasAny(title, SENIOR_WORDS); // Junior: anything that is not senior
+        return !hasAny(title, SENIOR_WORDS); // junior means anything not senior
     }
 
-    // "Remote or Cairo": a remote job, or a job in Cairo (or one of its areas)
+    // a remote job or a job in the city or its areas
     #placeFits(job) {
         const places = this.#filters.places;
         if (places.length === 0) return true;

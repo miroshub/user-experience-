@@ -1,6 +1,6 @@
 const AppError = require("../errors/AppError");
 
-// FR-09 score: 70 points for keywords + 10 for each of the 3 layout checks = 100
+// 70 points for keywords and 10 for each of the 3 layout checks
 const KEYWORD_POINTS = 70;
 const CHECK_POINTS = 10;
 const SUMMARY_WORD_LIMIT = 60;
@@ -56,14 +56,12 @@ function wordCount(text) {
     return words[0] === "" ? 0 : words.length;
 }
 
-// Lower case, punctuation turned into spaces, so "React," and "react" are the same word.
-// Dots, + and # stay inside words for skills like Node.js, C++ and C#.
+// lowercase with punctuation turned into spaces except the marks used in skill names
 function normalise(text) {
     return ` ${text.toLowerCase().replace(/[^a-z0-9+#.]+/g, " ").replace(/\.(\s|$)/g, " ")} `.replace(/\s+/g, " ");
 }
 
-// From the class diagram: a JobSeeker has one CV (composition).
-// Skills live on the JobSeeker (the swipe cards use them too), so the CV starts with the owner's skills.
+// a seeker has one cv and it starts with the seeker skills
 class CV {
     #cvId;
     #owner;
@@ -113,7 +111,7 @@ class CV {
 
     isSummaryTooLong() { return this.getSummaryWordCount() > SUMMARY_WORD_LIMIT; }
 
-    // Positions of the roles that have no start or no end date (highlighted in the preview)
+    // positions of roles with a missing start or end date
     getRolesMissingDates() {
         const missing = [];
         this.#experience.forEach((role, index) => {
@@ -122,13 +120,12 @@ class CV {
         return missing;
     }
 
-    // Does the CV contain this skill anywhere (skills, About me, roles, education)?
+    // does the cv mention this skill anywhere
     mentions(skill) {
         return this.#allText().includes(normalise(skill));
     }
 
-    // FR-09, from the class diagram: how well this CV passes an ATS filter for one job, 0 to 100.
-    // Plain keyword overlap with the job's skills, plus three layout checks. No machine learning.
+    // how well this cv passes an ats filter for one job from 0 to 100 using keyword overlap and three layout checks
     calcAtsScore(job) {
         const wanted = job.getSkills();
         let keywordPoints = KEYWORD_POINTS;
@@ -139,7 +136,7 @@ class CV {
         return keywordPoints + this.#layoutPoints();
     }
 
-    // The score shown on the page: the average over the jobs the seeker saved
+    // the score on the page is the average over the saved jobs
     scoreAgainst(jobs) {
         let score;
         if (jobs.length === 0) {
@@ -152,7 +149,7 @@ class CV {
         return score;
     }
 
-    // Skills the jobs ask for that this CV never mentions, most asked first: [{ skill, count }]
+    // skills the jobs ask for that the cv never mentions most asked first
     findMissingSkills(jobs) {
         const counts = new Map();
         for (const job of jobs) {
@@ -167,7 +164,7 @@ class CV {
         return [...counts.values()].sort((a, b) => b.count - a.count || a.skill.localeCompare(b.skill));
     }
 
-    // The "Shorten" fix: keeps whole sentences until the 60-word limit
+    // the shorten fix keeps whole sentences up to 60 words
     shortenSummary() {
         const sentences = this.#summary.split(/(?<=[.!?])\s+/);
         let result = "";
@@ -176,12 +173,12 @@ class CV {
             if (wordCount(next) > SUMMARY_WORD_LIMIT) break;
             result = next;
         }
-        // one very long first sentence: cut it at the limit instead
+        // one very long first sentence is cut at the limit
         if (result === "") result = this.#summary.split(/\s+/).slice(0, SUMMARY_WORD_LIMIT).join(" ");
         return result;
     }
 
-    // A changed copy, used to work out how many points a fix is worth without touching this CV
+    // a changed copy to work out what a fix is worth without touching this cv
     copyWith(changes) {
         return new CV({
             cvId: this.#cvId,
@@ -194,13 +191,12 @@ class CV {
         }, this.#owner);
     }
 
-    // FR-10, from the class diagram: the exporter (PdfExporter today) makes the file
+    // the exporter makes the pdf file
     exportPdf(exporter) {
         return exporter.export(this);
     }
 
-    // 1) a short About me, 2) every role has dates, 3) the experience and education sections are there
-    // (half the points each, so adding just one of them already counts)
+    // a short about me every role has dates and the experience and education sections exist
     #layoutPoints() {
         let points = 0;
         const words = this.getSummaryWordCount();

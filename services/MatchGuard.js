@@ -1,7 +1,6 @@
 const AppError = require("../errors/AppError");
 
-// NFR-03: only the two members of a match can read or change anything in it.
-// Strangers get "not found", so they cannot even tell the match exists.
+// only the two people in a match can see or change it and strangers get not found
 class MatchGuard {
     #matchRepository;
 
@@ -15,7 +14,7 @@ class MatchGuard {
         return match;
     }
 
-    // Same check, plus the user must be on one side ("seeker" or "company")
+    // the same check and the user must be on the given side
     async loadAs(user, matchId, side) {
         const match = await this.load(user, matchId);
         if (match.sideOf(user.getUserId()) !== side) {

@@ -19,7 +19,7 @@ function box(changes) {
 }
 
 function show(side = 'seeker') {
-  render(<ReviewBox matchId="m1" side={side} names={names} status="closed" />)
+  render(<ReviewBox matchId="m1" side={side} names={names} version="closed|1" />)
 }
 
 describe('ReviewBox (FR-38 to FR-41)', () => {

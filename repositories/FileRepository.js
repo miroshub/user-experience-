@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-// Stores files (ID scans, logos, job images, CV PDFs) in MongoDB GridFS
+// stores files in mongodb gridfs
 class FileRepository {
     #database;
 
@@ -8,7 +8,7 @@ class FileRepository {
         this.#database = database;
     }
 
-    // made on demand, because the connection only exists after connect()
+    // made when needed because the connection only exists after connect
     #bucket() {
         return new mongoose.mongo.GridFSBucket(this.#database.getConnection().db, { bucketName: "files" });
     }

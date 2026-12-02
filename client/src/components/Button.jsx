@@ -1,6 +1,6 @@
 import './Button.css'
 
-// Figma "Button": Primary for the main action (one per view), Secondary for the alternative, Ghost for links
+// primary for the main action secondary for the other one and ghost for links
 export function Button({ variant = 'primary', size = 'md', fullWidth = false, type = 'button', className, children, ...rest }) {
   const classes = ['button', `button--${variant}`, `button--${size}`]
   if (fullWidth) classes.push('button--full')

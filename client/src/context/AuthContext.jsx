@@ -4,7 +4,7 @@ import { liveSocket } from '../services/LiveSocket'
 
 const AuthContext = createContext(null)
 
-// Keeps the logged-in user available to every page
+// keeps the signed in user for every page
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [checking, setChecking] = useState(true)
@@ -28,17 +28,17 @@ export function AuthProvider({ children }) {
 
   async function logOut() {
     await authApi.logOut()
-    // the live socket belongs to the old login; the next user gets a fresh one
+    // the live socket belongs to the old login so the next user gets a new one
     liveSocket.disconnect()
     setUser(null)
   }
 
-  // After the profile changes on the server, so the sidebar shows the new name straight away
+  // after a profile change so the sidebar shows the new name
   function replaceUser(updated) {
     setUser(updated)
   }
 
-  // After "Delete my account": the token is useless now, so forget it without calling the server
+  // after deleting the account forget the token without calling the server
   function forget() {
     authApi.forgetToken()
     liveSocket.disconnect()

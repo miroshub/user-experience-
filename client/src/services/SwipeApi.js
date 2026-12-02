@@ -1,6 +1,6 @@
 import { api } from './ApiClient'
 
-// Drops empty filters so the URL only carries what the user picked
+// drops empty filters so the url only has what the user picked
 function toQuery(params) {
   const query = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
@@ -9,19 +9,19 @@ function toQuery(params) {
   return query.toString()
 }
 
-// The swipe feeds, the swipe itself, undo and the match list (FR-12 to FR-18)
+// the swipe feeds the swipe itself undo and the match list
 export class SwipeApi {
-  // filters: { role, city, workMode, minSalary }
+  // the role city work mode and lowest pay filters
   jobCards(filters = {}, limit = 5) {
     return api.get(`/api/feed/jobs?${toQuery({ ...filters, limit })}`)
   }
 
-  // Answers { job, candidates, checkLater }
+  // returns the job the candidates and the check later list
   candidates(jobId, limit = 20) {
     return api.get(`/api/feed/candidates?${toQuery({ jobId, limit })}`)
   }
 
-  // A seeker sends { jobId, interested }; a company also sends seekerId
+  // a seeker sends the job and choice and a company also sends the seeker id
   swipe(body) {
     return api.post('/api/swipes', body)
   }

@@ -31,7 +31,7 @@ class JobSeeker extends User {
         if (!Array.isArray(value) || value.some(s => typeof s !== "string")) {
             throw new AppError("Skills must be a list of words", 400);
         }
-        // trimmed, no blanks, no duplicates
+        // trimmed with no blanks or duplicates
         const clean = [];
         for (const skill of value) {
             const s = skill.trim();
@@ -40,7 +40,7 @@ class JobSeeker extends User {
         this.#skills = clean;
     }
 
-    // FR-05: part of anonymise() in User
+    // part of anonymise in user
     clearProfile() {
         this.#headline = "";
         this.#city = "";
@@ -55,7 +55,7 @@ class JobSeeker extends User {
         return [...super.getEditableFields(), "headline", "city", "skills"];
     }
 
-    // The pure part of a swipe: make the Swipe. SwipeService saves it and checks for a match.
+    // makes the swipe and the service saves it and checks for a match
     swipeOnJob(job, choice) {
         if (!job.isLive()) throw new AppError("This job is no longer open", 409);
         return new Swipe({
@@ -66,7 +66,7 @@ class JobSeeker extends User {
         });
     }
 
-    // From the class diagram. Only seekers have the AI helper, so the method lives here, not on User (ISP).
+    // only seekers have the ai helper so the method lives here
     askAssistant(chat, text) {
         if (chat.getSeekerId() !== this.getUserId()) throw new AppError("This is not your chat", 403);
         return chat.ask(text);

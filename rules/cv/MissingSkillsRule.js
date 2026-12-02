@@ -1,6 +1,6 @@
 const CvTipRule = require("../../interfaces/CvTipRule");
 
-// "Add React to your skills. 6 of your saved jobs ask for it."
+// tells the seeker to add a skill their saved jobs ask for
 class MissingSkillsRule extends CvTipRule {
     #maxSkills;
 

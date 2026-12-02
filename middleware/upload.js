@@ -3,7 +3,7 @@ const AppError = require("../errors/AppError");
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 
-// Files stay in memory for a moment, then FileRepository streams them into GridFS
+// files stay in memory for a moment then go into gridfs
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: 5 * 1024 * 1024, files: 1 },

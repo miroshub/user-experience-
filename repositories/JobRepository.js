@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const JobModel = require("../models/JobModel");
 const Job = require("../domain/Job");
 
-// Stops someone typing regex symbols into a filter box and changing the query
+// stops someone typing regex symbols to change the query
 function escapeRegex(text) {
     return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -29,7 +29,7 @@ class JobRepository {
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // FR-15 filters. Returns live jobs the seeker has not swiped yet, newest first.
+    // live jobs the seeker has not swiped yet newest first
     async findLive({ excludeIds = [], role, city, workMode, minSalary }, limit) {
         const query = { status: "live", _id: { $nin: excludeIds } };
         if (role) query.title = { $regex: escapeRegex(role), $options: "i" };

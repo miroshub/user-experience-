@@ -37,7 +37,7 @@ class WarningRepository {
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // The Warnings tab: every warning, newest first
+    // every warning newest first
     async findRecent(limit = 100) {
         const docs = await WarningModel.find().sort({ createdAt: -1 }).limit(limit);
         return docs.map(doc => this.#toDomain(doc));

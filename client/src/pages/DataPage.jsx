@@ -10,7 +10,7 @@ import { trustApi } from '../services/TrustApi'
 import './ProfilePage.css'
 import './DataPage.css'
 
-// What each number means, in plain words. roles: who has this kind of data.
+// what each number means and which roles have it
 const ROWS = [
   { key: 'profile', label: 'Your profile', text: 'Name, email or phone, and what you filled in', roles: ['seeker', 'company'] },
   { key: 'cv', label: 'CV', text: 'Your CV and its ATS score', roles: ['seeker'] },
@@ -39,8 +39,7 @@ function saveBlob(blob, filename) {
   URL.revokeObjectURL(url)
 }
 
-// FR-05 "Your data": see it, download it, delete the account. No Figma frame:
-// built from the H8 Trust centre card and the H5 dialog parts.
+// see your data download it or delete the account
 export function DataPage() {
   const { user, forget } = useAuth()
   const navigate = useNavigate()

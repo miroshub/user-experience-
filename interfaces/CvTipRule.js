@@ -1,12 +1,10 @@
-// Interface: one kind of CV fix (FR-09). CvAdvisor runs every rule it is given,
-// so a new kind of fix is one new class plus one line in container.js (Open/Closed).
+// one kind of cv fix and a new fix is one new class and one line in the container
 class CvTipRule {
     constructor() {
         if (new.target === CvTipRule) throw new Error("CvTipRule is an interface");
     }
 
-    // Returns a list (often empty) of { key, text, action, fixed }.
-    // fixed = a copy of the CV with this fix applied, so CvAdvisor can work out the points it is worth.
+    // returns a list of tips each with a fixed copy of the cv to work out its points
     suggest(cv, context) {
         throw new Error("suggest not implemented");
     }

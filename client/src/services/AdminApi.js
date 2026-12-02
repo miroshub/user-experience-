@@ -1,6 +1,6 @@
 import { api } from './ApiClient'
 
-// L11 admin dashboard (FR-33 to FR-37, FR-43). The server checks each admin role's tabs too.
+// the admin dashboard calls and the server checks each admin role too
 export class AdminApi {
   flags() {
     return api.get('/api/admin/flags')
@@ -10,7 +10,7 @@ export class AdminApi {
     return api.post(`/api/admin/flags/${flagId}/dismiss`)
   }
 
-  // { reason, reviewId? }
+  // the reason and the review id if there is one
   warn(userId, warning) {
     return api.post(`/api/admin/users/${userId}/warnings`, warning)
   }
@@ -35,7 +35,7 @@ export class AdminApi {
     return api.get('/api/admin/reviews')
   }
 
-  // decision: 'keep' | 'remove'
+  // decision is keep or remove
   moderate(reviewId, decision) {
     return api.post(`/api/admin/reviews/${reviewId}`, { decision })
   }

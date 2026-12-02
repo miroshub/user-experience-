@@ -1,6 +1,6 @@
 const { presentJobCards } = require("./jobView");
 
-// H7: the chat, the filter chips and the matching jobs
+// the chat the filter chips and the matching jobs
 function presentAssistant({ chat, results }) {
     return {
         data: {

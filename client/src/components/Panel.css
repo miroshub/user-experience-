@@ -1,4 +1,4 @@
-/* The white side cards on H2 and H9 (Figma: 320 wide, 20px padding, 14px corners) */
+/* the white side cards */
 .panel {
   display: flex;
   flex-direction: column;

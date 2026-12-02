@@ -1,6 +1,6 @@
 const AppError = require("../errors/AppError");
 
-// Checks the "Authorization: Bearer <token>" header and puts the logged-in user on req.user
+// checks the bearer token and puts the signed in user on the request
 function createAuthMiddleware(tokenService, userRepository) {
     return async function auth(req, res, next) {
         const header = req.get("Authorization") || "";
@@ -10,13 +10,24 @@ function createAuthMiddleware(tokenService, userRepository) {
         const payload = tokenService.verify(token);
         if (!payload) throw new AppError("Your session has ended, please log in again", 401);
 
-        // load the user every time, so a suspension takes effect straight away
+        // load the user every time so a suspension works straight away
         const user = await userRepository.findById(payload.sub);
         if (!user) throw new AppError("Please log in", 401);
         user.logIn();
 
         req.user = user;
         next();
+    };
+}
+
+// for routes anyone can open where a login only adds something but a wrong token still fails
+function optional(auth) {
+    return function optionalAuth(req, res, next) {
+        if (!req.get("Authorization")) {
+            req.user = null;
+            return next();
+        }
+        return auth(req, res, next);
     };
 }
 
@@ -29,4 +40,4 @@ function requireRole(...roles) {
     };
 }
 
-module.exports = { createAuthMiddleware, requireRole };
+module.exports = { createAuthMiddleware, optional, requireRole };

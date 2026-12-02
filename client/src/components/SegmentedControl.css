@@ -24,14 +24,14 @@
   padding: 10px 20px;
 }
 
-/* Selected = white + darker, heavier text, not colour alone */
+/* the selected option is white with bold text not just colour */
 .segmented__option--on {
   background: var(--bg-surface);
   color: var(--text-primary);
   font-weight: 500;
 }
 
-/* H4 "Active / Closed": the pill fills its column and the options share it */
+/* the pill fills its column and the options share it */
 .segmented--fill {
   display: flex;
   width: 100%;
@@ -41,7 +41,7 @@
   flex: 1 0 0;
 }
 
-/* H5 "HOW": an icon in front of the words */
+/* an icon before the words */
 .segmented__option {
   display: inline-flex;
   gap: 6px;

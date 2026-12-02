@@ -12,13 +12,11 @@ const createTrustRoutes = require("./routes/trustRoutes");
 const createAdminRoutes = require("./routes/adminRoutes");
 const errorHandler = require("./middleware/errorHandler");
 
-// Builds the Express app without starting it, so tests can use it with Supertest
+// builds the app without starting it so tests can use it
 function createApp(container) {
     const app = express();
 
     app.use(express.json());
-    app.use(express.static("public"));
-    app.get("/", (req, res) => res.redirect("/api-tester.html"));
 
     app.use(createHealthRoutes(container.healthController));
     app.use(createAuthRoutes(container.authController, container.auth));

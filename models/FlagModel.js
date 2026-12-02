@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-// FR-34: the moderator flag list. Not in the Milestone 1 ERD (added in Phase 5).
+// the moderator flag list
 const flagSchema = new mongoose.Schema({
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     source: { type: String, enum: ["spam", "review"], required: true },
@@ -10,7 +10,7 @@ const flagSchema = new mongoose.Schema({
     dismissedAt: { type: Date, default: null }
 }, { timestamps: true });
 
-// The moderator's list (open flags, newest first) and "does this user already have an open one"
+// the open flags newest first and whether a user already has an open one
 flagSchema.index({ status: 1, createdAt: -1 });
 flagSchema.index({ user: 1, source: 1, createdAt: -1 });
 

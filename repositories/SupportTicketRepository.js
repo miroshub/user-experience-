@@ -35,7 +35,7 @@ class SupportTicketRepository {
         return docs.map(doc => this.#toDomain(doc));
     }
 
-    // FR-37: the shared inbox, the one waiting longest first
+    // the support inbox waiting longest first
     async findOpenOldestFirst(limit = 100) {
         const docs = await SupportTicketModel.find({ status: "open" }).sort({ createdAt: 1 }).limit(limit);
         return docs.map(doc => this.#toDomain(doc));

@@ -1,8 +1,7 @@
 import { initials } from '../services/format'
 import './Avatar.css'
 
-// H4 and H5: companies are square tiles, people are round. The colour is picked from the id,
-// so the same person always gets the same colour. It is decoration only, the name is always next to it.
+// companies are square and people are round and the colour comes from the id so it never changes
 const TONES = ['ink', 'info', 'pending', 'brand']
 
 function toneFor(id = '') {

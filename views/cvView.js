@@ -1,4 +1,4 @@
-// H6: the CV form data, the preview highlights and the ATS check
+// the cv form data the preview highlights and the ats check
 function cvToJson(cv) {
     const owner = cv.getOwner();
     return {

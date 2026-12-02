@@ -5,7 +5,7 @@ import { Icon } from './Icon'
 import { SegmentedControl } from './SegmentedControl'
 import { StatusBar } from './StatusBar'
 
-// H4 left column: "Matches", Active / Closed, one card per match with its status bar and words
+// the match list with active and closed tabs
 export function MatchList({ matches, side, selectedId, tab, onTab }) {
   const active = matches.filter((m) => m.status !== 'closed')
   const closed = matches.filter((m) => m.status === 'closed')

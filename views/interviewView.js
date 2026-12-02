@@ -1,5 +1,4 @@
-// side: "seeker" or "company". The seeker never gets the right answers, and only sees
-// the questions once the timer has started (FR-26), so nobody can read the test first.
+// the seeker never gets the right answers and only sees the questions once the timer starts
 function interviewToJson(interview, side, now = new Date()) {
     const json = {
         id: interview.getInterviewId(),

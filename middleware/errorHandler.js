@@ -1,6 +1,6 @@
 const AppError = require("../errors/AppError");
 
-// Last middleware in app.js. Express 5 also sends errors from async handlers here.
+// the last middleware and express 5 also sends async errors here
 function errorHandler(err, req, res, next) {
     if (err instanceof AppError) {
         const body = { message: err.message };
@@ -14,7 +14,7 @@ function errorHandler(err, req, res, next) {
         const message = err.code === "LIMIT_FILE_SIZE" ? "File is too big (5 MB max)" : "Upload failed";
         return res.status(400).json({ message });
     }
-    // two sign-ups at the same moment can both pass the service check; the unique index catches it
+    // two sign ups at the same moment can both pass so the unique index catches it
     if (err.code === 11000) {
         return res.status(409).json({ message: "That already exists" });
     }

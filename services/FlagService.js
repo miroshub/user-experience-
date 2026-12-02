@@ -1,7 +1,6 @@
 const Flag = require("../domain/Flag");
 
-// FR-34: puts accounts on the moderator flag list. Spam (FR-18) and reviews (FR-42) both come here,
-// so there is one list and one rule for "already flagged".
+// puts accounts on the moderator flag list for spam and reviews
 class FlagService {
     #flagRepository;
 
@@ -9,8 +8,7 @@ class FlagService {
         this.#flagRepository = flagRepository;
     }
 
-    // An open flag of the same kind gets the new reasons instead of a second line.
-    // A dismissed flag stays dismissed unless something new happened after it (evidenceAt).
+    // an open flag gets the new reasons and a dismissed one stays dismissed unless something new happened
     async raise(userId, source, reasons, now = new Date(), evidenceAt = now) {
         const latest = await this.#flagRepository.findLatest(userId, source);
         if (latest && latest.isOpen()) {

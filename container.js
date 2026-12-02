@@ -75,8 +75,7 @@ const ReviewController = require("./controllers/ReviewController");
 const AdminController = require("./controllers/AdminController");
 const { createAuthMiddleware } = require("./middleware/auth");
 
-// FR-19: AI_MODEL in .env picks the provider (Strategy). Each entry needs its key; mock needs none.
-// A new provider is one new class and one new line here (Open/Closed).
+// ai model in the env file picks the provider and a new provider is one new class and one line here
 const AI_MODELS = {
     mock: () => new MockModel(),
     gemini: () => process.env.GEMINI_API_KEY &&
@@ -94,12 +93,11 @@ function buildAIModel() {
     return new MockModel();
 }
 
-// Dependency Inversion: this is the only file that creates concrete classes.
-// Everything else receives what it needs through its constructor.
+// this is the only file that creates real classes and everything else gets them through its constructor
 function buildContainer() {
     const database = Database.getInstance();
 
-    // repositories (talk to MongoDB)
+    // repositories
     const userRepository = new UserRepository();
     const fileRepository = new FileRepository(database);
     const jobRepository = new JobRepository();
@@ -116,7 +114,7 @@ function buildContainer() {
     const flagRepository = new FlagRepository();
     const accountDataRepository = new AccountDataRepository(database);
 
-    // live updates: silent until server.js attaches Socket.io, so tests and scripts need no socket
+    // live updates stay silent until the server attaches the socket
     const notifier = new SocketNotifier();
 
     // security
@@ -124,7 +122,7 @@ function buildContainer() {
     const tokenService = new TokenService(process.env.JWT_SECRET);
     const auth = createAuthMiddleware(tokenService, userRepository);
 
-    // FR-18: 2 or more of these rules = "Check later". A new rule is one more line here.
+    // two or more of these rules means check later
     const spamChecker = new FlagChecker([
         new NewAccountRule(),
         new NotVerifiedRule(),
@@ -132,22 +130,21 @@ function buildContainer() {
         new EmptyProfileRule()
     ], 2);
 
-    // FR-42: one of these is enough (minHits = 1). Same FlagChecker class as spam (Open/Closed).
+    // one of these rules is enough to flag a review
     const reviewFlagChecker = new FlagChecker([
         new SeriousTagsRule(3, 30),
         new LowAverageRule(2, 5)
     ], 1);
-    // FR-34: spam and review flags go to one moderator list
+    // spam and review flags go to one moderator list
     const flagService = new FlagService(flagRepository);
 
-    // services (business rules)
+    // services
     const healthService = new HealthService(database);
     const authService = new AuthService(userRepository, passwordHasher, tokenService);
     const userService = new UserService(userRepository, fileRepository);
     const fileService = new FileService(fileRepository);
     const jobService = new JobService(jobRepository, fileRepository);
-    // Open/Closed: one handler per role that can swipe. Admins are not here, so they cannot swipe.
-    // Seekers can say Interested to 50 jobs a day; the 51st is refused. Skips are not counted.
+    // one swipe handler per role and seekers can say interested to 50 jobs a day
     const DAILY_INTERESTED_LIMIT = 50;
     const swipeHandlers = {
         seeker: new SeekerSwipeHandler(swipeRepository, spamChecker, DAILY_INTERESTED_LIMIT, flagService),
@@ -156,15 +153,14 @@ function buildContainer() {
     const swipeService = new SwipeService(swipeRepository, matchRepository, jobRepository, swipeHandlers, notifier);
     const feedService = new FeedService(jobRepository, swipeRepository, userRepository, reviewRepository);
 
-    // Phase 3: chat, interviews, status bar. FR-25 video calls go through Jitsi Meet.
+    // chat interviews and the status bar with video calls through jitsi
     const matchGuard = new MatchGuard(matchRepository);
     const videoCalls = new JitsiMeet(process.env.JWT_SECRET);
     const chatService = new ChatService(messageRepository, matchRepository, matchGuard, videoCalls, notifier);
     const interviewService = new InterviewService(interviewRepository, matchRepository, matchGuard, chatService);
     const matchService = new MatchService(matchRepository, jobRepository, userRepository, interviewRepository, matchGuard, chatService);
 
-    // Phase 4: CV, ATS score (FR-08 to FR-10) and the AI helper (FR-19 to FR-21).
-    // FR-09: up to 5 fixes. A new kind of fix is one more rule in this list.
+    // the cv ats score and the ai helper with up to five fixes
     const cvAdvisor = new CvAdvisor([
         new MissingSkillsRule(2),
         new SummaryRule(),
@@ -174,13 +170,13 @@ function buildContainer() {
     const cvService = new CvService(cvRepository, userRepository, jobRepository, swipeRepository, fileRepository, cvAdvisor, new PdfExporter());
     const assistantService = new AssistantService(aiChatRepository, jobRepository, swipeRepository, userRepository);
 
-    // Phase 5: reviews (FR-38 to FR-43), Trust centre (FR-05 to FR-07), admin (FR-33 to FR-37)
+    // reviews trust centre and admin
     const reviewService = new ReviewService(reviewRepository, interviewRepository, userRepository, matchGuard, reviewFlagChecker, flagService, notifier);
     const trustService = new TrustService(warningRepository, ticketRepository);
     const adminService = new AdminService(userRepository, flagRepository, warningRepository, ticketRepository, reviewRepository, notifier);
     const dataService = new DataService(accountDataRepository, userRepository, matchRepository, passwordHasher, chatService);
 
-    // controllers (HTTP only)
+    // controllers
     return {
         database,
         auth,
@@ -201,10 +197,10 @@ function buildContainer() {
         trustController: new TrustController(trustService, dataService),
         reviewController: new ReviewController(reviewService),
         adminController: new AdminController(adminService),
-        // used by server.js only: the live socket and the timed jobs
+        // used by the server only for the live socket and the timed jobs
         socketServer: new SocketServer(tokenService, userRepository, matchRepository, notifier),
         scheduler: new Scheduler(cron, matchService, interviewService, reviewService),
-        // used by tests to run the timed jobs on demand
+        // tests use this to run the timed jobs when they want
         matchService,
         interviewService,
         reviewService

@@ -1,6 +1,6 @@
 import { api } from './ApiClient'
 
-// Everything a company does with its own jobs (FR-30 to FR-32)
+// everything a company does with its own jobs
 export class JobApi {
   listMine() {
     return api.get('/api/jobs/mine')

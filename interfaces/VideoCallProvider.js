@@ -1,5 +1,4 @@
-// Interface: makes the video call link for a match (FR-25).
-// Jitsi today; another provider would be one new class in container.js (Open/Closed).
+// makes the video call link for a match
 class VideoCallProvider {
     constructor() {
         if (new.target === VideoCallProvider) throw new Error("VideoCallProvider is an interface");

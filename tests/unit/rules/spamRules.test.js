@@ -29,7 +29,7 @@ describe("FlagRule is an interface", () => {
     });
 });
 
-// Liskov: every rule can stand in for FlagRule, the checker never needs to know which one it has
+// every rule can stand in for another so the checker never needs to know which one it has
 describe.each([NewAccountRule, NotVerifiedRule, MassApplyRule, EmptyProfileRule])("%o follows FlagRule", RuleClass => {
     it("has a reason and answers true or false", () => {
         const rule = new RuleClass();

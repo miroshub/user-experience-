@@ -9,7 +9,7 @@ class FlagRepository {
         return doc ? this.#toDomain(doc) : null;
     }
 
-    // The newest flag of one kind for one user, open or dismissed
+    // the newest flag of one kind for one user
     async findLatest(userId, source) {
         const doc = await FlagModel.findOne({ user: userId, source }).sort({ createdAt: -1 });
         return doc ? this.#toDomain(doc) : null;

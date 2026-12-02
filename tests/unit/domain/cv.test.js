@@ -26,7 +26,7 @@ describe("CV.calcAtsScore (FR-09)", () => {
     });
 
     it("gives 70 keyword points split by the skills found", () => {
-        // 1 of 2 skills = 35, plus 30 layout points
+        // 1 of 2 skills gives 35 plus 30 layout points
         expect(fullCv().calcAtsScore(job(["JavaScript", "React"]))).toBe(65);
     });
 
@@ -47,7 +47,7 @@ describe("CV.calcAtsScore (FR-09)", () => {
             summary: LONG_SUMMARY,
             experience: [{ title: "Freelance web projects", company: "", startDate: "", endDate: "", bullets: [] }]
         }, seeker());
-        // 70 keyword points + 5 for having an experience section
+        // 70 keyword points plus 5 for an experience section
         expect(cv.calcAtsScore(job(["CSS"]))).toBe(75);
     });
 });
@@ -56,7 +56,7 @@ describe("CV.scoreAgainst and findMissingSkills", () => {
     it("averages the jobs and stores the score", () => {
         const cv = fullCv();
         const score = cv.scoreAgainst([job(["JavaScript"]), job(["React"])]);
-        expect(score).toBe(65); // (100 + 30) / 2
+        expect(score).toBe(65); // the average of 100 and 30
         expect(cv.getAtsScore()).toBe(65);
     });
 

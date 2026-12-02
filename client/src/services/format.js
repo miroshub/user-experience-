@@ -1,4 +1,4 @@
-// Small text helpers shared by the swipe and job screens
+// small text helpers for the swipe and job pages
 
 const WORK_MODE_TEXT = { remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site' }
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -7,29 +7,29 @@ export function workModeText(mode) {
   return WORK_MODE_TEXT[mode] || mode
 }
 
-// 14000 → "14k", 14500 → "14.5k"
+// turns 14000 into 14k
 export function shortMoney(amount) {
   if (amount >= 1000) return `${Math.round(amount / 100) / 10}k`
   return String(amount)
 }
 
-// "EGP 14k–18k / month"
+// the pay range per month
 export function salaryText(min, max) {
   const range = min === max ? shortMoney(min) : `${shortMoney(min)}–${shortMoney(max)}`
   return `EGP ${range} / month`
 }
 
-// "Hybrid · Maadi"; remote jobs have no city
+// the work mode and city and remote jobs have no city
 export function placeText(job) {
   return [workModeText(job.workMode), job.city].filter(Boolean).join(' · ')
 }
 
-// A company is shown by its company name, everyone else by their own name
+// a company shows its company name and everyone else their own name
 export function displayName(user) {
   return user.role === 'company' ? user.companyName || user.fullName : user.fullName
 }
 
-// "Nile Byte" → "NB", "Salma" → "SA"
+// the initials of a name
 export function initials(name = '') {
   const words = name.trim().split(/\s+/).filter(Boolean)
   if (words.length === 0) return '?'
@@ -37,35 +37,35 @@ export function initials(name = '') {
   return (words[0][0] + words[1][0]).toUpperCase()
 }
 
-// Candidates are shown as "Omar H." until there is a match
+// candidates show a first name and last initial until there is a match
 export function shortName(fullName = '') {
   const words = fullName.trim().split(/\s+/).filter(Boolean)
   if (words.length < 2) return words[0] || ''
   return `${words[0]} ${words[1][0]}.`
 }
 
-// ---- Dates and times. Interviews are shown in Cairo time, like the H5 "TIME (CAIRO)" label. ----
+// dates and times are shown in cairo time
 const ZONE = 'Africa/Cairo'
 const dayFormat = new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'short' })
 const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const INTERVIEW_MINUTES = 30
 
-// "Sun 3 Nov"
+// the day and date
 export function dayText(when) {
   return dayFormat.format(new Date(when))
 }
 
-// "11:00"
+// the time
 export function timeText(when) {
   return timeFormat.format(new Date(when))
 }
 
-// "Sun 3 Nov, 11:00"
+// the day date and time
 export function dayTimeText(when) {
   return `${dayText(when)}, ${timeText(when)}`
 }
 
-// "Sun 3 Nov · 11:00–11:30 · Video call in Wuzzufny"
+// the full interview line with day time length and type
 export function meetingText(interview) {
   const start = new Date(interview.dateTime)
   const end = new Date(start.getTime() + INTERVIEW_MINUTES * 60 * 1000)
@@ -73,7 +73,7 @@ export function meetingText(interview) {
   return `${dayText(start)} · ${timeText(start)}–${timeText(end)} · ${how}`
 }
 
-// "1h ago", "3 days ago"
+// how long ago something happened
 export function agoText(when, now = new Date()) {
   const minutes = Math.max(0, Math.round((now - new Date(when)) / 60000))
   if (minutes < 1) return 'just now'
@@ -88,15 +88,14 @@ function daysText(days) {
   return `${days} day${days === 1 ? '' : 's'}`
 }
 
-// The next meeting that is still ahead (tests are not meetings)
+// the next meeting still ahead and tests are not meetings
 export function nextMeeting(match, now = new Date()) {
   return (match.interviews || [])
     .filter((i) => i.type !== 'test' && new Date(i.dateTime) > now)
     .sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime))[0]
 }
 
-// The words under each status bar (FR-27, FR-28), always paired with the bar so colour is never alone.
-// side: whose list this is, "seeker" or "company". icon: the small Figma icon in front of the words.
+// the words under each status bar so colour is never alone and side is whose list it is
 export function matchLabel(match, side = 'seeker', now = new Date()) {
   const days = match.quietDays ?? Math.floor((now - new Date(match.lastActivity)) / DAY_MS)
   if (match.status === 'closed') return { text: 'Closed', tone: 'muted', icon: null }
@@ -122,7 +121,7 @@ export function matchLabel(match, side = 'seeker', now = new Date()) {
 
 const STEPS = ['matched', 'chatting', 'interview', 'offer', 'hired']
 
-// A closed match keeps showing how far it got before it closed
+// a closed match still shows how far it got
 export function barStatus(match) {
   if (match.status !== 'closed') return match.status
   return STEPS.filter((step) => match.stepDates?.[step]).pop() || 'matched'

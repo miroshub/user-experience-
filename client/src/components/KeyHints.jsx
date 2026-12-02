@@ -1,6 +1,6 @@
 import './KeyHints.css'
 
-// "Keys: ← Skip  → Interested  Z Undo" in the top right of the swipe screens
+// the keyboard shortcuts in the top right of the swipe pages
 export function KeyHints({ keys }) {
   return (
     <div className="key-hints">

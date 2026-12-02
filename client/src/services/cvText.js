@@ -1,8 +1,8 @@
-// Words on H6 My CV and the H2 "CV check" card
+// words on the my cv page and the cv check card
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-// The big words next to the ring: "Good start."
+// the big words next to the ring
 export function scoreHeadline(score) {
   if (score >= 90) return 'Great CV.'
   if (score >= 80) return 'Looking good.'
@@ -10,7 +10,7 @@ export function scoreHeadline(score) {
   return 'Needs some work.'
 }
 
-// "These 3 fixes could take you to about 92."
+// the line that says how far the fixes could take the score
 export function potentialText(tips, potential, quick = false) {
   if (tips.length === 0) return 'No quick fixes left. Nice work.'
   const fixes = quick ? 'quick fixes' : 'fixes'
@@ -18,7 +18,7 @@ export function potentialText(tips, potential, quick = false) {
   return `${quick ? '' : 'These '}${tips.length} ${fixes} could take you to about ${potential}.`
 }
 
-// The button on each fix: Add, Shorten, Add dates, Write
+// the button text on each fix
 export function fixButtonText(tip) {
   const { action } = tip
   if (action.type === 'addSkill') return 'Add'
@@ -28,7 +28,7 @@ export function fixButtonText(tip) {
   return 'Add'
 }
 
-// "Last edited today · checked against 12 saved jobs"
+// when the cv was last edited and how many jobs it was checked against
 export function cvSubtitle(cv, checkedAgainst, now = new Date()) {
   const jobs = `checked against ${checkedAgainst.count} ${checkedAgainst.jobWord}`
   if (!cv.updatedAt) return `Not saved yet · ${jobs}`
@@ -43,7 +43,7 @@ function startOfDay(date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
 }
 
-// The grey words on the right of each section row
+// the grey words on the right of each section row
 export function sectionStatus(cv) {
   const school = cv.education[0]
   return {
@@ -52,7 +52,7 @@ export function sectionStatus(cv) {
       : cv.summaryTooLong
         ? { text: 'Too long', warn: true }
         : { text: `${cv.summaryWords} words` },
-    // Figma shows "2 roles" even with a date missing: the preview and the fix list point that out
+    // the role count includes roles with a missing date and the preview points it out
     experience: cv.experience.length === 0
       ? { text: 'Empty', warn: true }
       : { text: `${cv.experience.length} ${cv.experience.length === 1 ? 'role' : 'roles'}` },
@@ -61,7 +61,7 @@ export function sectionStatus(cv) {
   }
 }
 
-// "Jul – Sep 2026", "2022 – 2026"
+// the date range of a role
 export function dateRange(start, end) {
   return [start, end].filter(Boolean).join(' – ')
 }

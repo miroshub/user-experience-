@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-// Shared by every admin tab: load a list, run an action, show what happened, load again
+// every admin tab uses this to load a list run an action and reload
 export function useAdminData(loader) {
   const [items, setItems] = useState(null)
   const [error, setError] = useState('')
@@ -19,7 +19,7 @@ export function useAdminData(loader) {
     reload()
   }, [reload])
 
-  // done: the text shown after it worked, e.g. "Flag dismissed"
+  // the text shown after it worked
   async function run(change, done) {
     setBusy(true)
     setError('')

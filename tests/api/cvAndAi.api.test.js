@@ -8,7 +8,7 @@ const PNG = Buffer.from(
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF");
 const LONG = "I love building web apps that people use every day and learning new things. ".repeat(6).trim();
 
-// Phase 4: H6 My CV (FR-08 to FR-10) and H7 Ask wuzzufny (FR-19 to FR-21), with AI_MODEL=mock
+// my cv and the ask helper with the mock model
 describe("CV and AI helper API", () => {
     let app;
     let stop;
@@ -97,7 +97,7 @@ describe("CV and AI helper API", () => {
             expect(added.status).toBe(200);
             expect(added.body.data.cv.skills).toContain("React");
             expect(added.body.data.ats.score).toBeGreaterThan(before);
-            // the skill is on the profile too, so the swipe cards use it
+            // the skill is on the profile too so the swipe cards use it
             expect((await request(app).get("/api/users/me").set(as("salma"))).body.data.skills).toContain("React");
 
             const shortened = await request(app).post("/api/cv/fixes").set(as("salma")).send({ type: "shortenSummary" });
@@ -159,7 +159,7 @@ describe("CV and AI helper API", () => {
             expect(filters).toEqual({ role: "Frontend", skills: ["React"], level: "Junior", places: ["Remote", "Cairo"], minPay: 12000 });
             expect(turns).toHaveLength(1);
             expect(turns[0].aiReply).toContain("Here are your filters");
-            // senior, data and the 8k intern job are left out
+            // the senior data and intern jobs are left out
             expect(results.jobs.map(j => j.title).sort()).toEqual(["Junior Frontend Developer", "React Developer"]);
             expect(results.jobs[0]).toHaveProperty("fit");
             expect(results.jobs[0].company.name).toBe("Nile Tech");
@@ -167,7 +167,7 @@ describe("CV and AI helper API", () => {
 
         it("gives a CV tip for these jobs (FR-21)", async () => {
             const res = await request(app).get("/api/ai/chat").set(as("omar"));
-            // both jobs ask for React and TypeScript, and Omar has neither
+            // both jobs ask for react and typescript and omar has neither
         const { tip } = res.body.data.results;
         expect(tip.count).toBe(2);
         expect(["React", "TypeScript"]).toContain(tip.skill);
@@ -186,7 +186,7 @@ describe("CV and AI helper API", () => {
             });
             expect(res.status).toBe(200);
             expect(res.body.data.turns).toHaveLength(2);
-            // level, place and pay are gone: the senior and the intern jobs are back, the data job is not
+            // level place and pay are gone so the senior and intern jobs come back
         expect(res.body.data.results.total).toBe(4);
         });
 

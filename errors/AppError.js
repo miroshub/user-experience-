@@ -1,6 +1,4 @@
-// Services throw this. They say what went wrong and which HTTP status fits;
-// the error middleware turns it into a JSON response.
-// code is optional, for cases the front end must react to (e.g. "VERIFY_REQUIRED").
+// services throw this with a message and a status and the error handler sends it as json
 class AppError extends Error {
     constructor(message, status, code = null) {
         super(message);

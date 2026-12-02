@@ -128,7 +128,7 @@
   line-height: 22px;
 }
 
-/* NFR-11: on tablets and phones the green panel steps aside so the form gets the space */
+/* on tablets and phones the green panel hides so the form gets the space */
 @media (max-width: 960px) {
   .auth-layout__panel {
     display: none;

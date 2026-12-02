@@ -7,7 +7,7 @@ import { Icon } from './Icon'
 
 const BADGES = { interview: 'Interview booked', offer: 'Offer made', hired: 'Hired', closed: 'Closed' }
 
-// H4 middle column: who you are talking to, the chat, the action chips and the message box
+// the person you talk to the chat the action chips and the message box
 export function ChatPanel({ match, messages, me, names, actions, onSend, onToggleDetails, busy }) {
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
@@ -17,7 +17,7 @@ export function ChatPanel({ match, messages, me, names, actions, onSend, onToggl
   const other = match.with || { name: 'Deleted user', role: side === 'seeker' ? 'company' : 'seeker' }
   const closed = match.status === 'closed'
 
-  // New messages appear at the bottom, so keep the newest in view
+  // keep the newest message in view
   useEffect(() => {
     const thread = threadRef.current
     if (thread) thread.scrollTop = thread.scrollHeight
@@ -97,7 +97,7 @@ export function ChatPanel({ match, messages, me, names, actions, onSend, onToggl
                 Video call
               </button>
               {side === 'company' && (
-                <button type="button" className="chat__tool" disabled title="The test builder comes in with its sketch">
+                <button type="button" className="chat__tool" onClick={actions.sendTest}>
                   <Icon name="timer-small" />
                   Quick test
                 </button>
@@ -160,7 +160,7 @@ function ChatItem({ message, previous, match, me, names, actions, busy }) {
       />
     )
   } else if (message.kind === 'test' && interview) {
-    body = <TestCard test={interview} side={match.mySide} />
+    body = <TestCard test={interview} side={match.mySide} onStart={() => actions.takeTest(interview)} />
   } else {
     body = <NoticeLine message={message} callLink={match.callLink} />
   }

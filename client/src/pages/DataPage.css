@@ -1,6 +1,6 @@
 @import '../components/Dialog.css';
 
-/* FR-05 "Your data": the H8 cards, reused */
+/* the your data page reuses the profile cards */
 .data-page__back {
   display: inline-flex;
   gap: 6px;
@@ -58,7 +58,7 @@
   border-color: var(--status-danger);
 }
 
-/* Red, because it deletes. The words say so too. */
+/* red because it deletes */
 .button.data-page__delete {
   background: var(--status-danger);
   border-color: var(--status-danger);

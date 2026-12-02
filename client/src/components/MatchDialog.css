@@ -1,4 +1,4 @@
-/* Figma H3: the dialog sits in the middle of the area right of the 240px sidebar */
+/* the dialog sits in the middle of the area next to the sidebar */
 .match-overlay {
   position: fixed;
   inset: 0;
@@ -131,7 +131,7 @@
   color: var(--brand-primary);
 }
 
-/* White focus ring, because the green one would vanish on the green dialog */
+/* a white focus ring because a green one would vanish on the green dialog */
 .match-dialog :focus-visible {
   outline-color: var(--text-on-brand);
 }

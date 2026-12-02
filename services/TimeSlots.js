@@ -1,8 +1,7 @@
-// H5 "TIME (CAIRO)": the interview times a company can offer.
-// Plain JS with the built-in Intl time zones, so Cairo summer time is handled without a library.
+// the interview times a company can offer using built in time zones for cairo summer time
 const ZONE = "Africa/Cairo";
 const HOURS = [10, 11, 13, 15];
-const WEEKEND = [5, 6]; // Friday and Saturday in Egypt
+const WEEKEND = [5, 6]; // friday and saturday are the weekend in egypt
 
 function cairoParts(date) {
     const parts = new Intl.DateTimeFormat("en-US", {
@@ -13,7 +12,7 @@ function cairoParts(date) {
     return { year: get("year"), month: get("month") - 1, day: get("day"), hour: get("hour"), minute: get("minute") };
 }
 
-// Cairo wall-clock time → the real moment (a Date in UTC)
+// cairo clock time to the real moment in utc
 function cairoTime(year, month, day, hour) {
     const guess = Date.UTC(year, month, day, hour);
     const shown = cairoParts(new Date(guess));
@@ -22,7 +21,7 @@ function cairoTime(year, month, day, hour) {
 }
 
 class TimeSlots {
-    // The next `days` working days after today, each with the four interview hours
+    // the next working days each with four interview hours
     static next(now = new Date(), days = 4) {
         const today = cairoParts(now);
         const slots = [];

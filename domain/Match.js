@@ -1,6 +1,6 @@
 const AppError = require("../errors/AppError");
 
-// FR-27: the status bar steps, in order. "closed" can happen from any step.
+// the status steps in order and closed can happen at any step
 const STEPS = ["matched", "chatting", "interview", "offer", "hired"];
 const WAITING_DAYS = 5;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -14,8 +14,7 @@ class Match {
     #matchedAt;
     #lastActivity;
     #closeReason;
-    // not in the class diagram: who wrote last (for FR-28), when each step was reached
-    // (the progress list on H4), when the last nudge went out, and who closed the match
+    // who wrote last when each step was reached the last nudge and who closed it
     #lastActor;
     #stepDates;
     #nudgedAt;
@@ -57,12 +56,12 @@ class Match {
     getCloseReason() { return this.#closeReason; }
     setCloseReason(value) { this.#closeReason = value; }
 
-    // Only the two members of a match may see it (NFR-03)
+    // only the two people in a match can see it
     involves(userId) {
         return this.#seekerId === userId || this.#companyId === userId;
     }
 
-    // "seeker" or "company", from a user id
+    // seeker or company from a user id
     sideOf(userId) {
         if (userId === this.#seekerId) return "seeker";
         if (userId === this.#companyId) return "company";
@@ -77,7 +76,7 @@ class Match {
         if (this.isClosed()) throw new AppError("This match is closed", 409);
     }
 
-    // The status bar only moves forward
+    // the status only moves forward
     moveTo(status, now = new Date()) {
         this.requireOpen();
         const from = STEPS.indexOf(this.#status);
@@ -89,12 +88,12 @@ class Match {
         this.#lastActivity = now;
     }
 
-    // Moves forward only if the match is not there yet (booking twice does not throw)
+    // moves forward only if not there yet so booking twice is fine
     reach(status, now = new Date()) {
         if (STEPS.indexOf(status) > STEPS.indexOf(this.#status)) this.moveTo(status, now);
     }
 
-    // A person (not a system card) did something in the chat. The first message starts "Chatting".
+    // a person did something in the chat and the first message starts chatting
     recordActivity(side, now = new Date()) {
         this.requireOpen();
         this.#lastActor = side;
@@ -102,19 +101,19 @@ class Match {
         this.reach("chatting", now);
     }
 
-    // FR-28: "Waiting on them" when the company has not answered for 5 days
+    // waiting on them when the company has not answered for 5 days
     isWaiting(now = new Date()) {
         if (this.#status === "closed" || this.#status === "hired") return false;
         if (this.#lastActor === "company") return false;
         return now.getTime() - this.#lastActivity.getTime() >= WAITING_DAYS * DAY_MS;
     }
 
-    // Whole days since the last activity, for "Waiting on them · 6 days"
+    // whole days since the last activity
     quietDays(now = new Date()) {
         return Math.floor((now.getTime() - this.#lastActivity.getTime()) / DAY_MS);
     }
 
-    // One nudge per quiet spell: a new message starts a new spell
+    // one nudge per quiet spell and a new message starts a new one
     needsNudge(now = new Date()) {
         if (!this.isWaiting(now)) return false;
         return this.#nudgedAt === null || this.#nudgedAt.getTime() < this.#lastActivity.getTime();
@@ -124,7 +123,7 @@ class Match {
         this.#nudgedAt = now;
     }
 
-    // FR-29: no silent closing, a reason is required
+    // closing needs a reason
     close(reason, now = new Date(), side = null) {
         if (this.#status === "closed") throw new AppError("This match is already closed", 409);
         if (typeof reason !== "string" || reason.trim() === "") {

@@ -25,7 +25,7 @@ vi.mock('../services/LiveSocket', () => ({
 const SALMA = { id: 's1', fullName: 'Salma Ali', role: 'seeker' }
 const NILE = { id: 'c1', fullName: 'Mona Adel', companyName: 'Nile Tech', role: 'company' }
 const job = { id: 'j1', title: 'Junior Frontend Developer', salaryMin: 14000, salaryMax: 18000, workMode: 'hybrid', city: 'Maadi' }
-// Sun 22 Nov 2026, 11:00 in Cairo
+// sunday 22 november 2026 at 11 in cairo
 const SLOT = '2026-11-22T09:00:00.000Z'
 
 function aMatch(side, changes = {}) {

@@ -7,7 +7,7 @@ function userById(users, id) {
     return user ? userToJson(user) : null;
 }
 
-// FR-34: why, how many rules, and whether Suspend may be pressed (FR-36)
+// why how many rules and whether suspend is allowed
 function presentFlags(items) {
     return {
         data: items.map(({ flag, user, warnings, canSuspend }) => ({

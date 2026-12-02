@@ -1,4 +1,4 @@
-// Fills the database with demo accounts. Run: npm run seed  (add -- --bulk for 1,000 extra seekers)
+// fills the database with demo accounts and the bulk option adds 1000 seekers
 const { buildContainer } = require("../container");
 const UserFactory = require("../domain/UserFactory");
 const { UserModel } = require("../models/UserModel");
@@ -60,7 +60,7 @@ async function seedJobs() {
         console.log(`  added job "${job.title}"`);
     }
 
-    // Demo shortcut: Nile Tech already said Interested to Salma, so her first yes on this job is a match
+    // nile tech already said interested to salma so her first yes is a match
     const nile = await UserModel.findOne({ email: "hr@niletech.test" });
     const salma = await UserModel.findOne({ email: "salma@wuzzufny.test" });
     const frontend = await JobModel.findOne({ company: nile._id, title: "Junior Frontend Developer" });
@@ -72,8 +72,7 @@ async function seedJobs() {
     console.log("  Nile Tech is already interested in Salma for Junior Frontend Developer");
 }
 
-// Demo for FR-28: Salma and Delta Bank matched 8 days ago, Salma wrote 6 days ago, Delta never answered.
-// H4 shows "Waiting on them · 6 days", and the next 09:00 job sends the nudge.
+// salma and delta bank matched 8 days ago and delta never answered so the nudge shows
 async function seedQuietMatch() {
     const DAY_MS = 24 * 60 * 60 * 1000;
     const delta = await UserModel.findOne({ email: "jobs@deltabank.test" });
@@ -101,7 +100,7 @@ async function seedQuietMatch() {
     console.log("  Salma and Delta Bank matched; Delta has not replied for 6 days");
 }
 
-// H6: Salma's CV, like the Figma frame: a long About me and one role without dates, so the ATS check has fixes to show
+// salma cv has a long about me and a role without dates so the ats check has fixes
 async function seedCv() {
     const salma = await UserModel.findOne({ email: "salma@wuzzufny.test" });
     if (await CvModel.exists({ seeker: salma._id })) {
@@ -123,11 +122,7 @@ async function seedCv() {
     console.log("  added a CV for Salma");
 }
 
-// Phase 5 demo, so every admin tab has something in it:
-// - Omar and Nile Tech: a closed match, both reviews visible, Omar's review of Nile disputed (FR-41, FR-43)
-// - Omar: a warning sent 9 days ago, now past its fix-by date, so Suspend is unlocked (FR-36)
-// - Nour: a spam flag (FR-34)
-// - Salma: a support ticket waiting 30 hours, over the 24-hour promise (FR-37)
+// demo data so every admin tab has something in it
 async function seedTrust() {
     const DAY_MS = 24 * 60 * 60 * 1000;
     const ago = days => new Date(Date.now() - days * DAY_MS);
@@ -179,7 +174,7 @@ async function seedTrust() {
     console.log("  added the trust demo: a disputed review, an expired warning, a spam flag and a support ticket");
 }
 
-// NFR-09: 1,000 fake seekers, inserted in one go so it takes seconds, not minutes
+// 1000 fake seekers inserted in one go so it takes seconds
 async function seedBulk(container) {
     const hash = await container.passwordHasher.hash(DEMO_PASSWORD);
     const cities = ["Cairo", "Giza", "Alexandria", "Mansoura", "Tanta"];

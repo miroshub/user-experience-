@@ -7,13 +7,13 @@ class FeedController {
         this.#feedService = feedService;
     }
 
-    // GET /api/feed/jobs?role=&city=&workMode=&minSalary=&limit=
+    // the job feed with filters
     jobs = async (req, res) => {
         const items = await this.#feedService.jobsForSeeker(req.user, req.query);
         res.json(view.presentJobCards(items));
     };
 
-    // GET /api/feed/candidates?jobId=&limit=
+    // the candidate feed for one job
     candidates = async (req, res) => {
         const result = await this.#feedService.candidatesForJob(req.user, req.query);
         res.json(view.presentCandidates(result));

@@ -3,9 +3,7 @@ const AppError = require("../errors/AppError");
 const FIX_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// FR-35 / FR-36 / FR-07: a moderator's warning with a fix-by date 7 days later.
-// Only "open" and "fixed" are stored. "expired" is worked out from the date,
-// so nothing has to run at midnight to change it.
+// a warning with a fix by date seven days later and expired is worked out from the date
 class Warning {
     #warningId;
     #userId;
@@ -46,23 +44,23 @@ class Warning {
         this.#reason = this.#reason.trim();
     }
 
-    // FR-36: an open warning whose fix-by date has passed
+    // an open warning past its fix by date
     isExpired(now = new Date()) {
         return this.#status === "open" && now.getTime() >= this.#deadline.getTime();
     }
 
-    // open / fixed / expired, as the ERD lists it
+    // open fixed or expired
     currentStatus(now = new Date()) {
         return this.isExpired(now) ? "expired" : this.#status;
     }
 
-    // The moderator checks the problem is gone
+    // the moderator checks the problem is gone
     markFixed() {
         if (this.#status !== "open") throw new AppError("This warning is already fixed", 409);
         this.#status = "fixed";
     }
 
-    // Whole days left before the fix-by date, 0 once it has passed
+    // whole days left before the fix by date or zero once it passed
     daysLeft(now = new Date()) {
         return Math.max(0, Math.ceil((this.#deadline.getTime() - now.getTime()) / DAY_MS));
     }

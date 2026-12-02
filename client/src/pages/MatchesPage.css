@@ -2,7 +2,7 @@
 @import '../components/Dialog.css';
 @import '../components/Avatar.css';
 
-/* H4: list 380 · chat (fills) · details 300, each the full height of the window */
+/* list chat and details columns each the full window height */
 .matches-page {
   display: flex;
   height: 100vh;
@@ -21,7 +21,7 @@
   line-height: 22px;
 }
 
-/* ---- Left column ---- */
+/* left column */
 .match-list {
   display: flex;
   flex-direction: column;
@@ -73,7 +73,7 @@
   border-color: var(--border-strong);
 }
 
-/* Selected = thicker brand border, not colour alone */
+/* the selected card has a thicker border not just colour */
 .match-card--selected,
 .match-card--selected:hover {
   padding: 15.5px;
@@ -134,7 +134,7 @@
   color: var(--text-secondary);
 }
 
-/* ---- Middle column: the chat ---- */
+/* middle column with the chat */
 .chat {
   display: flex;
   flex: 1 0 0;
@@ -224,7 +224,7 @@
   line-height: 22px;
 }
 
-/* Figma bubbles: theirs white with the tail bottom-left, mine green with the tail bottom-right */
+/* their bubbles are white and mine are green */
 .bubble {
   max-width: min(460px, 85%);
   padding: 10px 14px;
@@ -248,7 +248,7 @@
   color: var(--text-on-brand);
 }
 
-/* H4 "Interview booked" (420 wide, brand border) and "Quick test" (320 wide) */
+/* the interview booked and quick test cards */
 .chat-card {
   display: flex;
   flex-direction: column;
@@ -311,7 +311,7 @@
   color: var(--brand-primary);
 }
 
-/* System lines: reminder (blue), nudge (amber), the rest plain */
+/* blue for reminders amber for nudges and plain for the rest */
 .chat-notice {
   display: flex;
   flex-wrap: wrap;
@@ -434,7 +434,7 @@
   line-height: 18px;
 }
 
-/* ---- Right column: About this match ---- */
+/* right column about this match */
 .match-details {
   display: flex;
   flex-direction: column;
@@ -555,7 +555,7 @@
   color: var(--brand-primary);
 }
 
-/* ---- Toast for live notices and errors ---- */
+/* toast for live notices and errors */
 .toast {
   position: fixed;
   right: 24px;
@@ -588,8 +588,8 @@
   cursor: pointer;
 }
 
-/* ---- Smaller screens ---- */
-/* Under 1280: the details become a panel that "Details" opens over the chat */
+/* smaller screens */
+/* under 1280px the details open as a panel over the chat */
 @media (max-width: 1279px) {
   .chat__details {
     display: inline-flex;
@@ -629,7 +629,7 @@
   }
 }
 
-/* Phones: the list or the chat, one at a time (the chat has a back arrow) */
+/* on phones show the list or the chat one at a time */
 @media (max-width: 767px) {
   .matches-page {
     height: calc(100vh - 72px);

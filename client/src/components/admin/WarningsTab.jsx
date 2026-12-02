@@ -7,7 +7,7 @@ import { useAdminData } from './useAdminData'
 
 const STATUS_TEXT = { open: 'Open', expired: 'Past fix-by date', fixed: 'Fixed' }
 
-// Every warning sent, newest first. Suspend is here too, for accounts that are not flagged.
+// every warning sent newest first with suspend for accounts that are not flagged
 export function WarningsTab() {
   const loader = useCallback(() => adminApi.warnings(), [])
   const { items, error, notice, busy, run } = useAdminData(loader)

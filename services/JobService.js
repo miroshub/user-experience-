@@ -13,7 +13,7 @@ class JobService {
         this.#fileRepository = fileRepository;
     }
 
-    // FR-30
+    // post a job
     async createJob(user, data) {
         requireCompany(user);
         if (!data || typeof data !== "object") throw new AppError("Invalid data", 400);
@@ -26,7 +26,7 @@ class JobService {
         return this.#jobRepository.findByCompany(user.getUserId());
     }
 
-    // Live jobs are public to logged-in users; paused or closed ones only to their company
+    // live jobs are open to signed in users and paused or closed ones only to their company
     async getJob(jobId, user) {
         const job = await this.#jobRepository.findById(jobId);
         if (!job) throw new AppError("Job not found", 404);
@@ -34,7 +34,7 @@ class JobService {
         return job;
     }
 
-    // FR-31
+    // edit a job
     async editJob(user, jobId, changes) {
         if (!changes || typeof changes !== "object" || Array.isArray(changes)) {
             throw new AppError("Invalid data", 400);
@@ -44,7 +44,7 @@ class JobService {
         return this.#jobRepository.update(job);
     }
 
-    // FR-32
+    // pause resume or close a job
     async pauseJob(user, jobId) {
         const job = await this.#ownJob(user, jobId);
         job.pause();
@@ -79,7 +79,7 @@ class JobService {
         return this.#jobRepository.update(job);
     }
 
-    // Another company's job answers "not found", so job ids cannot be probed
+    // another company job says not found so ids cannot be guessed
     async #ownJob(user, jobId) {
         requireCompany(user);
         const job = await this.#jobRepository.findById(jobId);

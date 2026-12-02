@@ -5,7 +5,7 @@ import { Dialog } from './Dialog'
 import { Icon } from './Icon'
 import { SUPPORT_TOPICS } from '../services/TrustApi'
 
-// FR-06 "Talk to support". No Figma frame: built from the H5 dialog parts, like Close match.
+// the talk to support dialog
 export function SupportDialog({ replyPromise, onCancel, onSubmit }) {
   const [topic, setTopic] = useState('')
   const [message, setMessage] = useState('')

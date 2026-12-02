@@ -1,7 +1,6 @@
 import './Chip.css'
 
-// Figma "Chip": filters, skills and "why it fits you" reasons.
-// state: "default", "selected" (an active filter) or "missing" (a skill the person lacks: dashed, never colour alone)
+// a chip for filters skills and fit reasons and a missing skill is dashed not just coloured
 export function Chip({ state = 'default', onClick, children, ...rest }) {
   const className = `chip chip--${state}`
   if (onClick) {

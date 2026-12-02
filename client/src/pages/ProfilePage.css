@@ -1,6 +1,6 @@
 @import '../components/Panel.css';
 
-/* H8 · Profile + Trust centre (Figma 8:740) */
+/* profile and trust centre page */
 .profile-page {
   display: flex;
   flex-direction: column;
@@ -31,7 +31,7 @@
   line-height: 18px;
 }
 
-/* Header: 72px avatar, name, subtitle, verified line, Edit profile */
+/* header with avatar name and edit button */
 .profile-head {
   display: flex;
   flex-wrap: wrap;
@@ -97,7 +97,7 @@
   color: var(--status-pending);
 }
 
-/* Two columns: Trust centre 600 wide, the rest fills; one column on small screens */
+/* two columns on big screens and one on small ones */
 .profile-columns {
   display: flex;
   flex-wrap: wrap;
@@ -128,7 +128,7 @@
   list-style: none;
 }
 
-/* Account health banner */
+/* account health banner */
 .trust-health {
   display: flex;
   gap: 14px;
@@ -179,7 +179,7 @@
   line-height: 18px;
 }
 
-/* Rows: 36px sunken icon tile, title + caption, chevron */
+/* rows with an icon title caption and chevron */
 .trust-row {
   display: flex;
   gap: 14px;
@@ -244,7 +244,7 @@
   transform: rotate(90deg);
 }
 
-/* Warning history and support messages */
+/* warning history and support messages */
 .trust-list {
   margin: 0;
   padding: 0;
@@ -291,7 +291,7 @@
   line-height: 18px;
 }
 
-/* What you're looking for */
+/* what you are looking for */
 .looking-card {
   display: flex;
   flex-direction: column;
@@ -327,7 +327,7 @@
   line-height: 18px;
 }
 
-/* Notifications with on/off switches (the Figma toggle drawings) */
+/* notification on and off switches */
 .notify-card {
   margin: 0;
   padding: 4px 20px;
@@ -379,7 +379,7 @@
   outline-offset: 2px;
 }
 
-/* Log out: danger red text with its icon, no box */
+/* log out in red text with its icon */
 .logout {
   display: inline-flex;
   gap: 10px;
@@ -395,4 +395,39 @@
   font-weight: 500;
   line-height: 22px;
   cursor: pointer;
+}
+
+/* the company logo instead of initials */
+.profile-head__avatar--logo {
+  object-fit: cover;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+}
+
+/* the verify now link inside the amber line */
+.profile-head__unverified {
+  flex-wrap: wrap;
+}
+
+.profile-head__verify {
+  min-height: 32px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  color: var(--status-pending);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.looking-row--top {
+  align-items: flex-start;
+}
+
+.looking-row__about {
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: pre-line;
 }

@@ -10,15 +10,17 @@ import { JobCard } from '../components/JobCard'
 import { KeyHints } from '../components/KeyHints'
 import { MatchDialog } from '../components/MatchDialog'
 import { MatchesPanel } from '../components/MatchesPanel'
+import { VerifyDialog } from '../components/VerifyDialog'
 import { useAuth } from '../context/AuthContext'
+import { useDragSwipe } from '../hooks/useDragSwipe'
 import { useSwipeKeys } from '../hooks/useSwipeKeys'
 import { shortMoney, workModeText } from '../services/format'
 import { swipeApi } from '../services/SwipeApi'
 import './SwipePage.css'
 
-const REFILL_BELOW = 3 // fetch more cards when fewer than this are left
+const REFILL_BELOW = 3 // load more cards when fewer than this are left
 
-// The words on each active filter chip
+// the words on each active filter chip
 function filterChips(filters) {
   const chips = []
   if (filters.role) chips.push({ key: 'role', text: filters.role })
@@ -28,13 +30,7 @@ function filterChips(filters) {
   return chips
 }
 
-// The server sends a code with some refusals; these get a friendlier message with a next step
-function noticeFor(error) {
-  if (error.code === 'VERIFY_REQUIRED') return { text: error.message, link: { to: '/profile', text: 'Verify my ID' } }
-  return { text: error.message }
-}
-
-// H2 Swipe jobs + H3 It's a match (FR-12 to FR-15). The Ask bar opens H7, the CV check card opens H6.
+// the swipe jobs page with the ask bar and the cv check card
 export function SwipeJobsPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -44,17 +40,19 @@ export function SwipeJobsPage() {
   const [filters, setFilters] = useState({})
   const [showFilters, setShowFilters] = useState(false)
   const [notice, setNotice] = useState(null)
+  // the swipe to repeat once the id is sent
+  const [verifyThen, setVerifyThen] = useState(null)
   const [matchCard, setMatchCard] = useState(null)
   const [matches, setMatches] = useState([])
-  const busy = useRef(false) // stops a second swipe while the first is still being sent
-  const swiped = useRef([]) // cards already swiped, so undo can show the full card again
-  const gone = useRef(new Set()) // ids swiped in this visit; a late refill must not bring them back
+  const busy = useRef(false) // stops a second swipe while the first is still sending
+  const swiped = useRef([]) // cards already swiped so undo can show the full card again
+  const gone = useRef(new Set()) // ids swiped on this visit so a late refill does not bring them back
 
   const loadMatches = useCallback(() => {
     swipeApi.matches().then(setMatches).catch(() => setMatches([]))
   }, [])
 
-  // replace = new filters, so start again; otherwise add new cards to the end
+  // new filters start again and otherwise new cards go at the end
   const loadCards = useCallback(async (activeFilters, replace) => {
     try {
       const fresh = (await swipeApi.jobCards(activeFilters)).filter((c) => !gone.current.has(c.id))
@@ -98,13 +96,14 @@ export function SwipeJobsPage() {
     } catch (error) {
       gone.current.delete(card.id)
       setCards((current) => [card, ...current.filter((c) => c.id !== card.id)])
-      setNotice(noticeFor(error))
+      if (error.code === 'VERIFY_REQUIRED') setVerifyThen(() => () => swipe(true))
+      else setNotice({ text: error.message })
     } finally {
       busy.current = false
     }
   }
 
-  // FR-14: the last swipe comes back to the top of the stack
+  // the last swipe comes back to the top of the stack
   async function undo() {
     if (busy.current || matchCard) return
     busy.current = true
@@ -127,7 +126,13 @@ export function SwipeJobsPage() {
     onLeft: () => swipe(false),
     onRight: () => swipe(true),
     onUndo: undo,
-    enabled: !showFilters && !matchCard,
+    enabled: !showFilters && !matchCard && !verifyThen,
+  })
+
+  const dragProps = useDragSwipe({
+    onLeft: () => swipe(false),
+    onRight: () => swipe(true),
+    enabled: !showFilters && !matchCard && !verifyThen,
   })
 
   function applyFilters(next) {
@@ -184,7 +189,7 @@ export function SwipeJobsPage() {
             <div className="card-stack" data-left={Math.min(cards.length, 3)}>
               <span className="card-stack__ghost card-stack__ghost--back" aria-hidden="true" />
               <span className="card-stack__ghost card-stack__ghost--middle" aria-hidden="true" />
-              {top && <JobCard key={top.id} card={top} />}
+              {top && <JobCard key={top.id} card={top} dragProps={dragProps} />}
               {!top && (
                 <div className="swipe-card swipe-card--empty">
                   <p className="swipe-card__empty-title">{loading ? 'Finding jobs for you…' : 'No more jobs right now'}</p>
@@ -231,6 +236,16 @@ export function SwipeJobsPage() {
         </div>
       </div>
 
+      {verifyThen && (
+        <VerifyDialog
+          onCancel={() => setVerifyThen(null)}
+          onVerified={async () => {
+            const retry = verifyThen
+            setVerifyThen(null)
+            await retry()
+          }}
+        />
+      )}
       {matchCard && (
         <MatchDialog
           you={{ name: user.fullName, shape: 'round' }}

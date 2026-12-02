@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-// FR-26: the test lives inside the Interview document (DECISIONS), so no extra collection
+// the test lives inside the interview so there is no extra collection
 const questionSchema = new mongoose.Schema({
     question: { type: String, required: true },
     options: { type: [String], required: true },
@@ -30,7 +30,7 @@ const interviewSchema = new mongoose.Schema({
 });
 
 interviewSchema.index({ match: 1 });
-// the 10-minute reminder job looks for confirmed meetings starting soon that were not reminded yet
+// the reminder job looks for confirmed meetings starting soon that were not reminded
 interviewSchema.index({ status: 1, reminded: 1, dateTime: 1 });
 
 module.exports = mongoose.model("Interview", interviewSchema);

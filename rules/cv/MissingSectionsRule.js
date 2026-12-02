@@ -1,6 +1,6 @@
 const CvTipRule = require("../../interfaces/CvTipRule");
 
-// An ATS looks for an experience section and an education section
+// an ats looks for experience and education sections
 class MissingSectionsRule extends CvTipRule {
     suggest(cv) {
         const tips = [];

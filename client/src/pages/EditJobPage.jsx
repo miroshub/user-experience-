@@ -29,7 +29,7 @@ const STATUS = {
   closed: { text: 'Closed', dot: null },
 }
 
-// Keeps only digits, so "14,000" and "14000" are the same
+// keeps only digits so commas in the pay do not matter
 function digits(value) {
   return String(value).replace(/\D/g, '')
 }
@@ -50,8 +50,7 @@ function toForm(job) {
   }
 }
 
-// H10 Edit a live job (FR-31, FR-32). With no id in the address it posts a new job instead (FR-30).
-// The key gives each job its own fresh form, so going from one job to another never mixes their fields.
+// edit a live job or post a new one when there is no id and the key gives each job a fresh form
 export function EditJobPage() {
   const { id } = useParams()
   return <JobForm key={id || 'new'} id={id} />
@@ -69,7 +68,7 @@ function JobForm({ id }) {
   const [loading, setLoading] = useState(!isNew)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState(location.state?.notice || null)
-  const [newImage, setNewImage] = useState(null) // { file, url } picked before a new job is saved
+  const [newImage, setNewImage] = useState(null) // the image picked before a new job is saved
 
   useEffect(() => {
     if (isNew) return
@@ -83,7 +82,7 @@ function JobForm({ id }) {
       .finally(() => setLoading(false))
   }, [id, isNew])
 
-  // The temporary preview URL of a picked image is freed when it is replaced or the page closes
+  // free the preview url when the image is replaced or the page closes
   useEffect(() => () => newImage && URL.revokeObjectURL(newImage.url), [newImage])
 
   function set(name, value) {
@@ -139,7 +138,7 @@ function JobForm({ id }) {
     }
   }
 
-  // FR-32: closing cannot be undone, so it asks first. Existing matches stay.
+  // closing cannot be undone so it asks first and matches stay
   async function closeJob() {
     if (!window.confirm('Close this job for good? Seekers will stop seeing it. Your matches stay.')) return
     setNotice(null)

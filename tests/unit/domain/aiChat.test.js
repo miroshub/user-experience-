@@ -4,7 +4,7 @@ const SkillMatcher = require("../../../domain/SkillMatcher");
 const Job = require("../../../domain/Job");
 const JobSeeker = require("../../../domain/JobSeeker");
 
-// A fake model that always answers the same text and remembers the prompts it got
+// a fake model that always gives the same answer and keeps the prompts
 function fakeModel(answer) {
     const prompts = [];
     return {

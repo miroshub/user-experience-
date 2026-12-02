@@ -1,6 +1,6 @@
 import { api } from './ApiClient'
 
-// H4 and H5: matches, chat, interviews and tests (FR-22 to FR-29). The only file that knows these URLs.
+// matches chat interviews and tests and the only file that knows these urls
 export class MatchApi {
   list() {
     return api.get('/api/matches')
@@ -18,17 +18,17 @@ export class MatchApi {
     return api.post(`/api/matches/${matchId}/messages`, { text })
   }
 
-  // Answers { link } for the match's Jitsi room
+  // returns the video call link for the match
   startCall(matchId) {
     return api.post(`/api/matches/${matchId}/call`)
   }
 
-  // Free interview times, as ISO strings
+  // free interview times as iso strings
   slots(matchId) {
     return api.get(`/api/matches/${matchId}/slots`)
   }
 
-  // { type: 'video' | 'in person', dateTime, note }
+  // the interview type time and note
   book(matchId, details) {
     return api.post(`/api/matches/${matchId}/interviews`, details)
   }
@@ -45,7 +45,22 @@ export class MatchApi {
     return api.post(`/api/interviews/${interviewId}/reschedule`, { dateTime })
   }
 
-  // status: 'offer' | 'hired'
+  // the test title time limit and questions
+  sendTest(matchId, test) {
+    return api.post(`/api/matches/${matchId}/tests`, test)
+  }
+
+  // starts the server timer and returns the questions without the right answers
+  startTest(interviewId) {
+    return api.post(`/api/interviews/${interviewId}/start`)
+  }
+
+  // one option index or null for each question
+  submitTest(interviewId, answers) {
+    return api.post(`/api/interviews/${interviewId}/submit`, { answers })
+  }
+
+  // status is offer or hired
   moveStatus(matchId, status) {
     return api.post(`/api/matches/${matchId}/status`, { status })
   }

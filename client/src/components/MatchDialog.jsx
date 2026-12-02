@@ -3,7 +3,7 @@ import { initials } from '../services/format'
 import { Icon } from './Icon'
 import './MatchDialog.css'
 
-// H3 "It's a match". you / them: { name, shape: 'round' | 'square' }
+// the its a match dialog
 export function MatchDialog({ you, them, jobTitle, onKeepSwiping, onSayHi }) {
   const sayHiRef = useRef(null)
   const keepRef = useRef(null)
@@ -12,7 +12,7 @@ export function MatchDialog({ you, them, jobTitle, onKeepSwiping, onSayHi }) {
     closeRef.current = onKeepSwiping
   })
 
-  // Focus goes into the dialog, Escape closes it, Tab stays inside it (NFR-07)
+  // focus goes into the dialog and escape closes it
   useEffect(() => {
     const before = document.activeElement
     sayHiRef.current?.focus()

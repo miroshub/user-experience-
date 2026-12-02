@@ -1,8 +1,6 @@
 const AppError = require("../errors/AppError");
 
-// L11 admin dashboard (FR-33 to FR-37, FR-43). Each method starts with admin.requireTab(),
-// so a support admin cannot use moderator actions and the other way round.
-// The rules themselves (7-day deadline, suspend only after it) live in Admin and Warning.
+// each method checks the admin tab first so support and moderators stay apart
 class AdminService {
     #userRepository;
     #flagRepository;
@@ -20,7 +18,7 @@ class AdminService {
         this.#notifier = notifier;
     }
 
-    // FR-34: open flags with the user, their warnings, and whether Suspend may be pressed (FR-36)
+    // open flags with the user warnings and whether suspend is allowed
     async flags(admin, now = new Date()) {
         admin.requireTab("flags");
         const flags = await this.#flagRepository.findOpen();
@@ -49,7 +47,7 @@ class AdminService {
         return this.#flagRepository.save(flag);
     }
 
-    // FR-35 (and FR-43 with a review as evidence). The user gets a live notice for the Trust centre.
+    // warn a user and they get a live notice
     async warn(admin, userId, body, now = new Date()) {
         const user = await this.#loadUser(userId);
         let review = null;
@@ -74,7 +72,7 @@ class AdminService {
         return this.#warningRepository.save(warning);
     }
 
-    // FR-36: refused unless a warning has passed its fix-by date; logs who did it
+    // refused unless a warning passed its date and it logs who did it
     async suspend(admin, userId, now = new Date()) {
         const user = await this.#loadUser(userId);
         const warnings = await this.#warningRepository.findForUser(user.getUserId());
@@ -82,7 +80,7 @@ class AdminService {
         return this.#userRepository.update(user, { suspendedBy: admin.getUserId(), suspendedAt: now });
     }
 
-    // The Warnings tab, with who got each one
+    // every warning with who got it
     async warnings(admin) {
         admin.requireTab("warnings");
         const warnings = await this.#warningRepository.findRecent();
@@ -90,14 +88,14 @@ class AdminService {
         return { warnings, users };
     }
 
-    // The Users tab: find an account by name, company or email
+    // find an account by name company or email
     async users(admin, text) {
         admin.requireTab("users");
         if (typeof text !== "string" || text.length > 50) throw new AppError("Search text is too long", 400);
         return this.#userRepository.search(text.trim(), 50);
     }
 
-    // FR-43: the disputed reviews, with both people
+    // the disputed reviews with both people
     async disputedReviews(admin) {
         admin.requireTab("reviews");
         const reviews = await this.#reviewRepository.findDisputed();
@@ -113,7 +111,7 @@ class AdminService {
         return this.#reviewRepository.save(review);
     }
 
-    // FR-37: the shared inbox, longest wait first
+    // the support inbox longest wait first
     async inbox(admin) {
         admin.requireTab("inbox");
         const tickets = await this.#ticketRepository.findOpenOldestFirst();

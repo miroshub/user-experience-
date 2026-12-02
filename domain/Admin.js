@@ -4,7 +4,7 @@ const AppError = require("../errors/AppError");
 
 const ADMIN_ROLES = ["moderator", "support"];
 
-// FR-33: each admin role only sees its own tabs on the dashboard
+// each admin role only sees its own tabs
 const TABS = {
     moderator: ["flags", "reviews", "warnings", "users"],
     support: ["inbox"]
@@ -32,12 +32,12 @@ class Admin extends User {
         return [...TABS[this.#adminRole]];
     }
 
-    // FR-33: the gate for every admin action
+    // checks every admin action
     requireTab(tab) {
         if (!this.getTabs().includes(tab)) throw new AppError("Your admin role cannot open this", 403);
     }
 
-    // FR-35: a warning with a fix-by date 7 days from now. review: optional evidence (FR-43).
+    // a warning with a fix by date seven days away and an optional review as evidence
     sendWarning(user, reason, now = new Date(), review = null) {
         this.requireTab("flags");
         if (user.getRole() === "admin") throw new AppError("Admins cannot be warned", 400);
@@ -52,7 +52,7 @@ class Admin extends User {
         return warning;
     }
 
-    // FR-36: only after one of this user's warnings has passed its fix-by date
+    // only after one of the user warnings has passed its date
     suspend(user, warnings, now = new Date()) {
         this.requireTab("flags");
         if (user.getAccountState() === "suspended") throw new AppError("This account is already suspended", 409);
@@ -63,7 +63,7 @@ class Admin extends User {
         user.setAccountState("suspended");
     }
 
-    // FR-43: keep or remove a disputed review
+    // keep or remove a disputed review
     moderateReview(review, decision) {
         this.requireTab("reviews");
         review.moderate(decision);

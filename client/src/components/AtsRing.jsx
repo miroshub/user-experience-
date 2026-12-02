@@ -1,5 +1,4 @@
-// H6 "ATS ring": 112 across, a 9px grey track and a green arc from the top, clockwise.
-// Drawn with two SVG circles because the arc length depends on the score.
+// the ats ring is two svg circles because the arc length depends on the score
 const SIZE = 112
 const THICKNESS = 8.96
 const RADIUS = (SIZE - THICKNESS) / 2

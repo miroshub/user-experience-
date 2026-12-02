@@ -1,6 +1,6 @@
 const AppError = require("../errors/AppError");
 
-const MEMORY_TURNS = 6;      // FR-20: the last 6 questions and answers go back to the model
+const MEMORY_TURNS = 6;      // the last six questions and answers go back to the model
 const MAX_TEXT = 500;
 const LEVELS = ["Intern", "Junior", "Mid", "Senior"];
 const EMPTY_FILTERS = { role: null, skills: [], level: null, places: [], minPay: null };
@@ -27,8 +27,7 @@ function cleanWords(value, maxItems) {
     return clean.slice(0, maxItems);
 }
 
-// From the class diagram: the seeker's chat with the AI helper (FR-19, FR-20).
-// It gets its AIModel through the constructor, so it works with any provider (Strategy pattern).
+// the seeker chat with the ai helper and it works with any model passed in
 class AIChat {
     #chatId;
     #seekerId;
@@ -48,7 +47,7 @@ class AIChat {
     getSeekerId() { return this.#seekerId; }
     getTurns() { return this.#turns.map(turn => ({ ...turn })); }
 
-    // The class diagram's three attributes are the latest turn
+    // the latest turn
     getUserMessage() { return this.#lastTurn().userMessage || ""; }
     setUserMessage(value) { this.#lastTurn().userMessage = value; }
 
@@ -58,8 +57,7 @@ class AIChat {
     getSuggestedFilters() { return { ...this.#filters, skills: [...this.#filters.skills], places: [...this.#filters.places] }; }
     setSuggestedFilters(value) { this.#filters = { ...EMPTY_FILTERS, ...AIChat.cleanFilters(value) }; }
 
-    // FR-19 + FR-20, from the class diagram: ask in normal words, get filters back.
-    // The new filters are merged into the current ones, so a follow-up like "only remote" changes one filter.
+    // ask in normal words and get filters back merged into the current ones
     async ask(text) {
         if (typeof text !== "string" || text.trim() === "") throw new AppError("Type what kind of job you want", 400);
         if (text.length > MAX_TEXT) throw new AppError(`Keep it under ${MAX_TEXT} characters`, 400);
@@ -77,7 +75,7 @@ class AIChat {
         return this.getSuggestedFilters();
     }
 
-    // The x on a chip: the seeker edits the filters without asking the model
+    // the seeker edits the filters without asking the model
     replaceFilters(filters) {
         if (!filters || typeof filters !== "object" || Array.isArray(filters)) throw new AppError("Invalid filters", 400);
         this.setSuggestedFilters(filters);
@@ -99,7 +97,7 @@ class AIChat {
         return this.#turns[this.#turns.length - 1];
     }
 
-    // Models sometimes wrap the JSON in other text, so only the part between the first { and the last } is read
+    // models sometimes wrap the json in text so only the part between the braces is read
     static readReply(answer) {
         const text = typeof answer === "string" ? answer : "";
         const start = text.indexOf("{");
@@ -110,15 +108,14 @@ class AIChat {
                 const reply = typeof json.reply === "string" && json.reply.trim() !== "" ? json.reply.trim() : "Here are your filters.";
                 return { reply: reply.slice(0, MAX_TEXT), filters: json.filters || {} };
             } catch {
-                // not JSON after all: fall through and show the text as it is
+                // not json so show the text as it is
             }
         }
         const reply = text.trim().slice(0, MAX_TEXT) || "Sorry, I did not get that. Try other words.";
         return { reply, filters: {} };
     }
 
-    // Never trust what the model sends: only known keys, the right types and sensible sizes.
-    // A key the model left out is not returned, so the merge in ask() keeps the old value.
+    // never trust the model so only known keys right types and sane sizes are kept
     static cleanFilters(raw) {
         const clean = {};
         if (!raw || typeof raw !== "object") return clean;

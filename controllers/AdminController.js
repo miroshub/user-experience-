@@ -1,6 +1,6 @@
 const view = require("../views/adminView");
 
-// L11 admin dashboard. HTTP only: AdminService checks the admin role's tabs (FR-33).
+// the admin dashboard and the service checks the admin role
 class AdminController {
     #adminService;
 
@@ -8,65 +8,65 @@ class AdminController {
         this.#adminService = adminService;
     }
 
-    // GET /api/admin/flags
+    // list the flags
     flags = async (req, res) => {
         res.json(view.presentFlags(await this.#adminService.flags(req.user)));
     };
 
-    // POST /api/admin/flags/:id/dismiss
+    // dismiss a flag
     dismissFlag = async (req, res) => {
         res.json(view.presentFlag(await this.#adminService.dismissFlag(req.user, req.params.id)));
     };
 
-    // POST /api/admin/users/:id/warnings { reason, reviewId? }
+    // warn a user
     warn = async (req, res) => {
         const warning = await this.#adminService.warn(req.user, req.params.id, req.body);
         res.status(201).json(view.presentWarning(warning));
     };
 
-    // POST /api/admin/users/:id/suspend
+    // suspend a user
     suspend = async (req, res) => {
         const user = await this.#adminService.suspend(req.user, req.params.id);
         res.json(view.presentUsers([user]));
     };
 
-    // GET /api/admin/warnings
+    // list the warnings
     warnings = async (req, res) => {
         res.json(view.presentWarnings(await this.#adminService.warnings(req.user)));
     };
 
-    // POST /api/admin/warnings/:id/fixed
+    // mark a warning as fixed
     markFixed = async (req, res) => {
         res.json(view.presentWarning(await this.#adminService.markWarningFixed(req.user, req.params.id)));
     };
 
-    // GET /api/admin/users?q=
+    // search users
     users = async (req, res) => {
         res.json(view.presentUsers(await this.#adminService.users(req.user, req.query.q || "")));
     };
 
-    // GET /api/admin/reviews
+    // list disputed reviews
     disputes = async (req, res) => {
         res.json(view.presentDisputes(await this.#adminService.disputedReviews(req.user)));
     };
 
-    // POST /api/admin/reviews/:id { decision: "keep" | "remove" }
+    // keep or remove a review
     moderate = async (req, res) => {
         await this.#adminService.moderateReview(req.user, req.params.id, req.body.decision);
         res.status(204).end();
     };
 
-    // GET /api/admin/tickets
+    // list support tickets
     inbox = async (req, res) => {
         res.json(view.presentInbox(await this.#adminService.inbox(req.user)));
     };
 
-    // POST /api/admin/tickets/:id/reply { text }
+    // reply to a ticket
     reply = async (req, res) => {
         res.json(view.presentTicket(await this.#adminService.replyTicket(req.user, req.params.id, req.body.text)));
     };
 
-    // POST /api/admin/tickets/:id/close
+    // close a ticket
     close = async (req, res) => {
         res.json(view.presentTicket(await this.#adminService.closeTicket(req.user, req.params.id)));
     };

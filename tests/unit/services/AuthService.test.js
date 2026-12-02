@@ -1,7 +1,7 @@
 const AuthService = require("../../../services/AuthService");
 const JobSeeker = require("../../../domain/JobSeeker");
 
-// Dependency Inversion pays off here: fakes are passed in, no database or bcrypt needed
+// fakes are passed in so no database or bcrypt is needed
 function makeFakes(existing = null) {
     const saved = [];
     const userRepository = {

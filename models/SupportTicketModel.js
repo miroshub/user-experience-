@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-// ERD table SupportTicket, plus the reply text and when it was sent
+// the reply text and when it was sent
 const ticketSchema = new mongoose.Schema({
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     admin: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
@@ -11,7 +11,7 @@ const ticketSchema = new mongoose.Schema({
     repliedAt: { type: Date, default: null }
 }, { timestamps: true });
 
-// FR-37: the inbox is open tickets, oldest first. FR-06: a user's own tickets.
+// the inbox shows open tickets oldest first and users see their own
 ticketSchema.index({ status: 1, createdAt: 1 });
 ticketSchema.index({ user: 1, createdAt: -1 });
 

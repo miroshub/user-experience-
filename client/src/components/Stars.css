@@ -1,4 +1,4 @@
-/* Review stars. Amber like the "pending" accents, grey for empty ones. */
+/* amber for filled stars and grey for empty ones */
 .stars {
   display: inline-flex;
   gap: 2px;

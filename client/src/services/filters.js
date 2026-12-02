@@ -1,6 +1,6 @@
 import { shortMoney } from './format'
 
-// H7 filter chips: "Role: Frontend (React)", "Level: Junior", "Where: Remote or Cairo", "Pay: 12k+ EGP"
+// the filter chip labels on the ask page
 export function filterChips(filters) {
   const chips = []
   if (filters.role || filters.skills.length > 0) {
@@ -14,7 +14,7 @@ export function filterChips(filters) {
   return chips
 }
 
-// The filters after the x on one chip. The role chip holds the skills too, so both go.
+// the filters after removing one chip and the role chip takes the skills with it
 export function withoutChip(filters, key) {
   const next = { ...filters, skills: [...filters.skills], places: [...filters.places] }
   if (key === 'role') {
@@ -28,7 +28,7 @@ export function withoutChip(filters, key) {
   return next
 }
 
-// "1 job match", "23 jobs match"
+// how many jobs match
 export function jobCountText(total) {
   return `${total} ${total === 1 ? 'job matches' : 'jobs match'}`
 }

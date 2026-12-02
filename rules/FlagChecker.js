@@ -1,5 +1,4 @@
-// Runs a list of FlagRules. It never needs to change when a rule is added (Open/Closed):
-// spam uses minHits = 2 (FR-18), review flags will use minHits = 1 (FR-42).
+// runs a list of rules and spam needs two hits while reviews need one
 class FlagChecker {
     #rules;
     #minHits;
@@ -21,7 +20,7 @@ class FlagChecker {
         return this.countHits(user, data) >= this.#minHits;
     }
 
-    // check() plus the reasons, so the swipe can store why it was flagged
+    // the result with the reasons so the swipe can store why it was flagged
     evaluate(user, data) {
         const reasons = this.hitRules(user, data).map(rule => rule.reason);
         return { flagged: reasons.length >= this.#minHits, reasons };

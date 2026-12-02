@@ -2,8 +2,7 @@ const AIModel = require("../../interfaces/AIModel");
 
 const API_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 
-// Google Gemini Flash (AI_MODEL=gemini). The key stays on the server and never reaches the browser (NFR-04).
-// fetch is passed in, so the tests can fake the network.
+// gemini flash with the key kept on the server and fetch passed in so tests can fake it
 class GeminiFlash extends AIModel {
     #apiKey;
     #modelId;
@@ -23,7 +22,7 @@ class GeminiFlash extends AIModel {
     async connect(prompt) {
         const body = {
             systemInstruction: { parts: [{ text: prompt.system }] },
-            // Gemini calls the assistant "model"
+            // gemini calls the assistant model
             contents: prompt.messages.map(message => ({
                 role: message.role === "assistant" ? "model" : "user",
                 parts: [{ text: message.text }]
@@ -37,7 +36,7 @@ class GeminiFlash extends AIModel {
             body: JSON.stringify(body)
         });
         if (!response.ok) {
-            // Google explains the problem (bad key, unknown model, quota) in the body
+            // google explains the problem in the body
             const details = response.json ? await response.json().catch(() => ({})) : {};
             const reason = details.error?.message ? `: ${details.error.message}` : "";
             throw new Error(`Gemini answered with status ${response.status}${reason}`);

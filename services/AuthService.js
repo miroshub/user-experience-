@@ -1,11 +1,11 @@
 const UserFactory = require("../domain/UserFactory");
 const AppError = require("../errors/AppError");
 
-// Only these can sign up themselves. Admins are made by the seed script.
+// only these can sign up and admins come from the seed script
 const SIGN_UP_ROLES = ["seeker", "company"];
 const MIN_PASSWORD_LENGTH = 8;
 
-// Same message for "no such account" and "wrong password", so it gives no hint (FR-02)
+// the same message for no account and wrong password so it gives no hint
 const LOGIN_FAILED = "Wrong email/phone or password";
 
 class AuthService {

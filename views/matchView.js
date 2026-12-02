@@ -18,7 +18,7 @@ function matchToJson(match, now = new Date()) {
     };
 }
 
-// "The other person": the company for a seeker, the seeker for a company
+// the other person in the match
 function otherToJson(other) {
     if (!other) return null;
     if (other.getRole() === "company") {
@@ -77,7 +77,7 @@ function presentMatch(match) {
     return { data: matchToJson(match) };
 }
 
-// The answer to a swipe: match is null unless both sides said yes
+// match is null unless both sides said yes
 function presentSwipeResult({ swipe, match, job }) {
     return {
         data: {

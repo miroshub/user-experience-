@@ -3,10 +3,9 @@ import { dayTimeText, meetingText } from '../services/format'
 import { Button } from './Button'
 import { Icon } from './Icon'
 
-// The cards inside the H4 chat. They show the interview as it is *now*,
-// so an invite that was accepted later shows "Join call" without a new card.
+// the chat cards show the interview as it is now so an accepted invite shows join call
 
-// FR-23, FR-24, FR-25: "Interview booked"
+// the interview booked card
 export function InterviewCard({ interview, side, names, onAccept, onAskNewTime, onTakeTime, onSuggestTime, busy }) {
   const isVideo = interview.type === 'video'
   const title = `Interview · ${names.job}`
@@ -72,8 +71,8 @@ export function InterviewCard({ interview, side, names, onAccept, onAskNewTime, 
   )
 }
 
-// FR-26: "Quick test". Taking the test needs the student's sketch, so Start test waits for it.
-export function TestCard({ test, side }) {
+// the quick test card
+export function TestCard({ test, side, onStart }) {
   const state = {
     sent: 'Sent · not started yet',
     started: 'Started · the timer is running',
@@ -91,9 +90,7 @@ export function TestCard({ test, side }) {
       </p>
       {side === 'seeker' && test.status !== 'done' ? (
         <div className="chat-card__actions">
-          <Button disabled title="The test screen comes in with its sketch">
-            Start test
-          </Button>
+          <Button onClick={onStart}>{test.status === 'started' ? 'Go back to the test' : 'Start test'}</Button>
         </div>
       ) : (
         <p className={`chat-card__state chat-card__state--${test.status === 'done' ? 'done' : 'pending'}`}>{state}</p>
@@ -102,7 +99,7 @@ export function TestCard({ test, side }) {
   )
 }
 
-// The small system lines: video call, reminder, nudge, status changes, closing
+// the small system lines for calls reminders nudges status changes and closing
 const NOTICE_ICONS = { call: 'video', reminder: 'bell-small', nudge: 'clock-amber' }
 
 export function NoticeLine({ message, callLink }) {

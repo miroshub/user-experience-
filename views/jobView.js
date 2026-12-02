@@ -34,7 +34,7 @@ function presentJobs(jobs) {
     return { data: jobs.map(jobToJson) };
 }
 
-// FR-12: one card = job + "% fit" + "why it fits you" chips + the company
+// one card with the job fit reasons and company
 function presentJobCards(items) {
     return {
         data: items.map(({ job, fit, company, rating = null }) => ({

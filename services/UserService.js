@@ -17,7 +17,7 @@ class UserService {
         return this.#userRepository.update(user);
     }
 
-    // FR-03 / FR-04: the ID is asked for once. Sending it marks the account as verified.
+    // the id is asked once and sending it marks the account verified
     async verifyIdentity(user, file) {
         if (user.getIsVerified()) throw new AppError("Your account is already verified", 409);
         if (!file) throw new AppError("Please attach a photo or scan of your ID", 400);
@@ -33,7 +33,7 @@ class UserService {
         return this.#userRepository.update(user, { idDocumentId: fileId });
     }
 
-    // FR-11: company logo, shown on every job card, so it is public
+    // the company logo is public because it shows on every job card
     async uploadLogo(user, file) {
         if (user.getRole() !== "company") throw new AppError("Only companies have a logo", 403);
         if (!file || !file.mimetype.startsWith("image/")) {

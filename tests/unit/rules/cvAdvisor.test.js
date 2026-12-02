@@ -15,7 +15,7 @@ function job(skills) {
     return new Job({ title: "Frontend Developer", salaryMin: 1, salaryMax: 2, workMode: "remote", skills });
 }
 
-// The Figma example: long About me, one role without dates, React missing
+// the design example with a long about me a role without dates and react missing
 function salmaCv() {
     return new CV({
         summary: LONG,

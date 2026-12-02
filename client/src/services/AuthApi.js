@@ -1,6 +1,6 @@
 import { api } from './ApiClient'
 
-// The sign-up form has one "Email or phone" box; the API wants one or the other
+// the sign up form has one email or phone box and the api wants one of them
 function splitLogin(value) {
   const text = value.trim()
   return text.includes('@') ? { email: text } : { phone: text.replace(/[\s-]/g, '') }
@@ -33,7 +33,7 @@ export class AuthApi {
     api.setToken(null)
   }
 
-  // Returns the logged-in user, or null when there is no valid token
+  // returns the signed in user or null when there is no valid token
   async currentUser() {
     if (!api.getToken()) return null
     try {

@@ -1,7 +1,7 @@
 const Match = require("../domain/Match");
 const AppError = require("../errors/AppError");
 
-// Follows the "swipe to match" sequence diagram: save the swipe, look for the other side's swipe, maybe match
+// save the swipe then look for the other side swipe and maybe match
 class SwipeService {
     #swipeRepository;
     #matchRepository;
@@ -9,8 +9,7 @@ class SwipeService {
     #handlers;
     #notifier;
 
-    // handlers: { role: SwipeHandler }. A new kind of user that can swipe is one more entry
-    // in container.js; this class does not change (Open/Closed).
+    // one handler per role so a new kind of user is one more entry in the container
     constructor(swipeRepository, matchRepository, jobRepository, handlers, notifier) {
         this.#swipeRepository = swipeRepository;
         this.#matchRepository = matchRepository;
@@ -19,7 +18,7 @@ class SwipeService {
         this.#notifier = notifier;
     }
 
-    // body: { jobId, interested } from a seeker, or { jobId, seekerId, interested } from a company
+    // the job and choice and a company also sends the seeker
     async swipe(user, body, now = new Date()) {
         if (!body || typeof body.interested !== "boolean") {
             throw new AppError("Send interested: true or false", 400);
@@ -27,7 +26,7 @@ class SwipeService {
         const job = await this.#jobRepository.findById(body.jobId);
         if (!job) throw new AppError("Job not found", 404);
 
-        // FR-03: browsing is free, ID is asked for the first time someone says Interested
+        // browsing is free and the id is asked the first time someone says interested
         if (body.interested && !user.getIsVerified()) {
             throw new AppError("Please verify your ID before saying you're interested", 403, "VERIFY_REQUIRED");
         }
@@ -47,13 +46,13 @@ class SwipeService {
                 companyId: job.getCompanyId(),
                 matchedAt: now
             }));
-            // the other side may be online: their match list updates straight away
+            // the other side may be online so their match list updates straight away
             this.#notifier.toMatch(match, "match:new", { matchId: match.getMatchId() });
         }
         return { swipe: saved, match, job };
     }
 
-    // FR-14: take back the last swipe, unless it already made a match
+    // take back the last swipe unless it made a match
     async undo(user) {
         if (user.getRole() !== "seeker") throw new AppError("Only seekers can undo a swipe", 403);
         const last = await this.#swipeRepository.findLastBySeeker(user.getUserId());

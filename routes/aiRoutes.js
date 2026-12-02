@@ -1,7 +1,7 @@
 const express = require("express");
 const { requireRole } = require("../middleware/auth");
 
-// H7 Ask wuzzufny (FR-19 to FR-21). The AI key is only used on the server (NFR-04).
+// the ai key is only used on the server
 function createAiRoutes(assistantController, auth) {
     const router = express.Router();
     const seeker = [auth, requireRole("seeker")];

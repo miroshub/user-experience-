@@ -7,7 +7,7 @@ class HealthController {
         this.#healthService = healthService;
     }
 
-    // GET /api/health
+    // health check
     getHealth = (req, res) => {
         const result = this.#healthService.check();
         const status = result.database === "connected" ? 200 : 503;

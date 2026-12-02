@@ -1,7 +1,7 @@
 import { Chip } from './Chip'
 import './AuthLayout.css'
 
-// H1's two halves: the form on the left, the green "how it works" panel on the right
+// the form on the left and the green how it works panel on the right
 export function AuthLayout({ children }) {
   return (
     <div className="auth-layout">

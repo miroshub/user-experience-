@@ -2,13 +2,13 @@ const CvModel = require("../models/CvModel");
 const CV = require("../domain/CV");
 
 class CvRepository {
-    // The seeker is passed in because the CV keeps a link to its owner (name, contact, skills)
+    // the seeker is passed in because the cv links to its owner
     async findBySeeker(seeker) {
         const doc = await CvModel.findOne({ seeker: seeker.getUserId() });
         return doc ? this.#toDomain(doc, seeker) : null;
     }
 
-    // One CV per seeker: create it the first time, update it after that
+    // one cv per seeker so create it once then update it
     async save(cv) {
         const doc = await CvModel.findOneAndUpdate(
             { seeker: cv.getOwner().getUserId() },

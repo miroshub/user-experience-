@@ -5,14 +5,13 @@ import { Button } from './Button'
 import { Chip } from './Chip'
 import { Icon } from './Icon'
 
-// "EGP 14k–18k", or "EGP 12k" when both ends are the same (H7 rows)
+// shows the pay range or one number when both ends are the same
 function payText(job) {
   if (job.salaryMin === job.salaryMax) return `EGP ${shortMoney(job.salaryMin)}`
   return `EGP ${shortMoney(job.salaryMin)}–${shortMoney(job.salaryMax)}`
 }
 
-// H7 job row: logo, title, company and place, pay, "% fit" and a chevron.
-// The chevron opens the details with Skip and Interested (not in the frame: the same actions as H2).
+// one job row with a chevron that opens the details with skip and interested
 export function AskJobRow({ job, onSwipe }) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)

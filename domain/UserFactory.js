@@ -3,7 +3,7 @@ const Company = require("./Company");
 const Admin = require("./Admin");
 const AppError = require("../errors/AppError");
 
-// Open/Closed: a new kind of user means one new line in this map, nothing else changes
+// a new kind of user is one new line in this map
 const roles = {
     seeker: JobSeeker,
     company: Company,

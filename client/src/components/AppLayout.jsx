@@ -4,8 +4,7 @@ import { displayName, initials } from '../services/format'
 import { Icon } from './Icon'
 import './AppLayout.css'
 
-// Figma "Sidebar / Seeker" and "Sidebar / Company". The list is chosen by role,
-// so a new kind of user is one more entry here (Open/Closed).
+// the nav list is picked by role so a new kind of user is one more entry here
 const NAV = {
   seeker: [
     { to: '/swipe', label: 'Swipe', icon: 'swipe' },
@@ -23,7 +22,7 @@ const NAV = {
 
 const ROLE_TEXT = { seeker: 'Job seeker', company: 'Company', admin: 'Admin' }
 
-// Every nav icon has a green "on" version in Figma
+// every nav icon has a green version for the active page
 function iconName(icon, active) {
   if (icon === 'swipe' || icon === 'jobs') return `${icon}-${active ? 'on' : 'off'}`
   if (icon === 'matches' && active) return 'matches-on'
@@ -32,7 +31,7 @@ function iconName(icon, active) {
   return icon
 }
 
-// flush: no padding, for pages whose columns run edge to edge (H4 Matches)
+// flush means no padding for pages whose columns go edge to edge
 export function AppLayout({ newMatches = 0, flush = false, children }) {
   const { user } = useAuth()
   const items = NAV[user.role] || []
